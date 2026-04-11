@@ -1,20 +1,3 @@
-# Initialize a new glossary in the current project
-gloss init
-
-# Add basic terms (atoms) to the glossary
-gloss add term get --kind verb
-gloss add term fetch --kind verb
-gloss add term user --kind noun
-
-# Add a concept (domain-level meaning)
-gloss add concept current_user --meaning "user from current authenticated session"
-
-# Define a preferred expression tied to a concept
-gloss add expression get_current_user \
-  --concept current_user \
-  --parts get,current,user \
-  --note "Use for synchronous/local retrieval"
-
 # Ask for naming advice in a specific context and surface (human-friendly concise output)
 gloss advise "get current user" --context ts --surface function --format concise
 
@@ -41,9 +24,6 @@ gloss search user
 
 # Show deprecated or discouraged terms
 gloss list --deprecated
-
-# Compare glossary usage between two repositories
-gloss compare ../repo-a ../repo-b --concept current_user
 
 # Validate glossary configuration for errors or conflicts
 gloss validate
