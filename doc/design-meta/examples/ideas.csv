@@ -1,0 +1,2 @@
+Use Ollama only as an embedding engine not for free-text generation
+At startup (or cached) precompute glossary embeddings for each term and expression
