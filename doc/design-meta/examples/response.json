@@ -1,0 +1,8 @@
+{
+  "preferred": "fetchUser",
+  "alternatives": ["getUser"],
+  "notes": [
+    "'fetch' is preferred when retrieval may trigger IO or remote access.",
+    "'get' is reserved for local or already-available data."
+  ]
+}

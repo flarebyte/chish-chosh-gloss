@@ -1,0 +1,4 @@
+compounds:
+  user_name:
+    parts: [user, name]
+    meaning: "human-readable user name"

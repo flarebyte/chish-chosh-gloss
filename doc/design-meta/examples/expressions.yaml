@@ -1,0 +1,12 @@
+expressions:
+  get_user:
+    pattern: [verb, noun]
+    parts: [get, user]
+    meaning: "read user from current context"
+    allowed_surfaces: [function, method]
+
+  fetch_user:
+    pattern: [verb, noun]
+    parts: [fetch, user]
+    meaning: "retrieve user from remote source"
+    allowed_surfaces: [function, method]
