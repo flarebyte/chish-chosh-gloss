@@ -17,15 +17,19 @@ Maintainers can add `projects: [chish-chosh-gloss, another-project]` or `global:
 
 Apply the project filter before advice, generation, resolution, explanations, listing, search and batch results. An expression is eligible only if all of its component atoms are visible, including atoms within compounds. A visible concept can offer only eligible expressions. Embedding search ranks eligible entries and must never return an out-of-scope entry as an alternative. `gloss validate` checks the whole glossary so a maintainer can catch invalid scope declarations and references from any directory.
 
+**Topics.** Maintainers can add `topics: [tooling, automation]` to an atom or concept. Topics are optional vocabulary labels. They describe where a meaning is relevant, while project scope controls where an entry is visible. Use `gloss resolve "runner" --topic tooling` to find the tooling meaning or `gloss explain task_runner --topic tooling` to read the definition of a known concept.
+
+The proposed first topic filter accepts one topic ID per invocation and compares it exactly. Apply project visibility and topic filtering before ranking candidates. An explicit topic matches entries tagged with that topic. Untagged entries remain eligible for unfiltered lookup. Concept lookup uses the concept's own tags. Its supporting atoms still need to be visible in the active project. A topic can distinguish meanings with a shared alias. Handling ambiguity among entries within the same topic follows the command's normal resolution rules.
+
 **First milestone — Exact TypeScript function advice.** Load a local YAML fixture with atoms and function expressions for `get user` and `fetch user`. Include working-directory selection, the project override and atom scoping. Apply concept scoping when concept commands are added. Support `validate` and concise `advise` for the `verb + noun` pattern on `ts:function`. Valid advice prints one name and a newline. Failures emit diagnostics on stderr and leave stdout empty. Verify through CLI subprocesses with Ollama unavailable. Use the acceptance table as the pass/fail checklist. A proposed starting convention is one `glossary.yaml` in the working directory.
 
-**Later milestones.** Add glossary browsing, deprecation filtering, synonym resolution and concept explanations. Add multi-surface rendering, explicit advice, machine-readable output and batch advice after settling their contracts. Add embedding-assisted lookup after defining ranking and failure behavior. Semantic retrieval suggests existing glossary expressions and uses the same validation and rendering rules as exact advice.
+**Later milestones.** Add glossary browsing, deprecation filtering, synonym resolution, concept explanations and topic-filtered lookup. Add multi-surface rendering, explicit advice, machine-readable output and batch advice after settling their contracts. Add embedding-assisted lookup after defining ranking and failure behavior. Semantic retrieval suggests existing glossary expressions and uses the same validation and rendering rules as exact advice.
 
 **Open decisions**
 
 - Confirm the main implementation language. The repository build settings currently name Go.
 - Settle first-milestone glossary discovery, schema and diagnostics. Decide normalization, duplicate handling and numeric failure codes. Decide how to merge glossaries if multiple sources are introduced. Confirm whether nested invocations should eventually discover a project root. The proposed baseline uses the immediate directory basename.
-- Specify concepts, synonyms and override precedence. The draft YAML fragments are incomplete: `name` and `current` need definitions for the examples that use them.
+- Specify concepts, synonyms and override precedence. Decide whether to add topic filtering to advice and browsing or allow multiple topic filters in one invocation. The draft YAML fragments are incomplete: `name` and `current` need definitions for the examples that use them.
 - Define context and surface combinations and their renderers. Use one expression when comparing names across surfaces.
 - Assign the JSON sketches to commands and decide field semantics, including concept or expression IDs versus rendered names, confidence, errors and batch ordering. The existing advice sketch prefers `fetchUser` and is separate from the CLI sketch for `get current user`.
 - Select the embedding model, similarity thresholds, tie-breaking, cache invalidation and behavior when Ollama is unavailable for a semantic request.
@@ -52,6 +56,10 @@ Apply the project filter before advice, generation, resolution, explanations, li
 | Run get user advice with --project chish-chosh-gloss | glossary.scope | Exit zero and print getUser | scope-override | Same glossary fixture selected from an unlisted project directory |
 | Run get account advice from both a listed and an unlisted project directory | glossary.scope | Exit zero and print getAccount in both directories | scope-global | Shared fixture with globally visible get and account atoms |
 | Run gloss validate from an unlisted directory | glossary.scope | Exit nonzero and identify the invalid atom on stderr | scope-invalid | Fixture with an atom declaring both global true and projects |
+| Run gloss resolve runner --topic tooling | glossary.topics | Return the tooling concept only | topic-resolve | Visible tooling and product concepts share the alias runner |
+| Run gloss explain task_runner --topic tooling | glossary.topics | Display the definition of task_runner | topic-explain | A tooling concept is visible in the active project |
+| Resolve its alias with --topic tooling | glossary.topics | Report no visible match and omit the restricted concept from alternatives | topic-isolation | A matching tooling concept is restricted to another project |
+| Resolve its alias with and without --topic tooling | glossary.topics | Exclude the untagged concept with the filter and allow it through normal resolution without the filter | topic-optional | A visible concept has no topics |
 
 #### Constraints
 
@@ -67,6 +75,8 @@ Apply the project filter before advice, generation, resolution, explanations, li
 | glossary.scope | entry-scope | An atom or concept may declare a nonempty projects list or global true. Legacy entries with neither declaration are global. |
 | glossary.scope | scope-filter | Filter entries before matching ranking or displaying vocabulary; require all parts of a candidate expression to be in scope |
 | glossary.scope | scope-validation | Validate scope declarations and references across the complete glossary even when invoked from a project with a restricted view |
+| glossary.topics | topic-labels | An atom or concept may declare a topics list of distinct nonblank IDs |
+| glossary.topics | topic-filter | When requested require an explicit topic match on the entry and preserve project visibility |
 
 #### Specification concept registry
 
@@ -77,6 +87,7 @@ Apply the project filter before advice, generation, resolution, explanations, li
 | Embedding-assisted lookup | naming.semantic | naming |
 | Command-line behavior and output | cli |  |
 | Project and global vocabulary visibility | glossary.scope | glossary |
+| Topic labels for vocabulary lookup | glossary.topics | glossary |
 
 #### Use cases
 
@@ -90,6 +101,7 @@ Apply the project filter before advice, generation, resolution, explanations, li
 | Consume structured advice and submit batches | cli | Later | automate | Script or AI agent |
 | Find relevant glossary expressions for a phrase without an exact match | naming.semantic | Later | semantic | Developer |
 | Reuse a glossary across projects while controlling which atoms and concepts each project can see | glossary.scope | First milestone for atoms and later for glossary concepts | scope | Glossary maintainer |
+| Resolve a phrase or explain a concept in a topic such as tooling | glossary.topics | Later with concept lookup | topic-lookup | Developer |
 
 ## Usage and draft contracts
 
@@ -148,6 +160,10 @@ gloss validate
 
 # Batch advice (useful for scripts or AI pipelines)
 echo '["get user","fetch user","user name"]' | gloss advise-batch --context ts --surface function --json
+
+# Resolve a shared alias in a topic and explain the resulting concept.
+gloss resolve "runner" --topic tooling
+gloss explain task_runner --topic tooling
 ```
 
 #### Draft compounds
@@ -312,5 +328,19 @@ concepts:
     projects: [chish-chosh-gloss]
   access_token:
     global: true
+```
+
+#### Topic labels on draft glossary entries
+
+```yaml
+# Metadata fragment for existing vocabulary entries.
+atoms:
+  runner:
+    topics: [tooling, automation]
+concepts:
+  task_runner:
+    topics: [tooling, automation]
+  job_runner:
+    topics: [product]
 ```
 

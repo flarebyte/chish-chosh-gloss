@@ -30,3 +30,7 @@ gloss validate
 
 # Batch advice (useful for scripts or AI pipelines)
 echo '["get user","fetch user","user name"]' | gloss advise-batch --context ts --surface function --json
+
+# Resolve a shared alias in a topic and explain the resulting concept.
+gloss resolve "runner" --topic tooling
+gloss explain task_runner --topic tooling

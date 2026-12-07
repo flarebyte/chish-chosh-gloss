@@ -9,3 +9,5 @@ cwd-project,Use the basename of the current working directory as the project ID 
 entry-scope,An atom or concept may declare a nonempty projects list or global true. Legacy entries with neither declaration are global.,glossary.scope
 scope-filter,Filter entries before matching ranking or displaying vocabulary; require all parts of a candidate expression to be in scope,glossary.scope
 scope-validation,Validate scope declarations and references across the complete glossary even when invoked from a project with a restricted view,glossary.scope
+topic-labels,An atom or concept may declare a topics list of distinct nonblank IDs,glossary.topics
+topic-filter,When requested require an explicit topic match on the entry and preserve project visibility,glossary.topics

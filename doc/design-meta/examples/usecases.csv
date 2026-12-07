@@ -7,3 +7,4 @@ generate,Developer,Generate corresponding names for multiple surfaces,Later,nami
 automate,Script or AI agent,Consume structured advice and submit batches,Later,cli
 semantic,Developer,Find relevant glossary expressions for a phrase without an exact match,Later,naming.semantic
 scope,Glossary maintainer,Reuse a glossary across projects while controlling which atoms and concepts each project can see,First milestone for atoms and later for glossary concepts,glossary.scope
+topic-lookup,Developer,Resolve a phrase or explain a concept in a topic such as tooling,Later with concept lookup,glossary.topics

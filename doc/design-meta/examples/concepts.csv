@@ -4,3 +4,4 @@ naming,Rule-based naming and rendering,
 naming.semantic,Embedding-assisted lookup,naming
 cli,Command-line behavior and output,
 glossary.scope,Project and global vocabulary visibility,glossary
+glossary.topics,Topic labels for vocabulary lookup,glossary

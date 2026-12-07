@@ -12,3 +12,7 @@ scope-filter,Same glossary fixture selected from an unlisted project directory,R
 scope-override,Same glossary fixture selected from an unlisted project directory,Run get user advice with --project chish-chosh-gloss,Exit zero and print getUser,glossary.scope
 scope-global,Shared fixture with globally visible get and account atoms,Run get account advice from both a listed and an unlisted project directory,Exit zero and print getAccount in both directories,glossary.scope
 scope-invalid,Fixture with an atom declaring both global true and projects,Run gloss validate from an unlisted directory,Exit nonzero and identify the invalid atom on stderr,glossary.scope
+topic-resolve,Visible tooling and product concepts share the alias runner,Run gloss resolve runner --topic tooling,Return the tooling concept only,glossary.topics
+topic-explain,A tooling concept is visible in the active project,Run gloss explain task_runner --topic tooling,Display the definition of task_runner,glossary.topics
+topic-isolation,A matching tooling concept is restricted to another project,Resolve its alias with --topic tooling,Report no visible match and omit the restricted concept from alternatives,glossary.topics
+topic-optional,A visible concept has no topics,Resolve its alias with and without --topic tooling,Exclude the untagged concept with the filter and allow it through normal resolution without the filter,glossary.topics
