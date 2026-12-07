@@ -7,3 +7,8 @@ reject-order,Valid fixture with only the verb-plus-noun expressions for get and 
 reject-surface,Valid fixture with function-only expressions,Ask for advice on a surface unsupported in the first milestone,Exit nonzero with a diagnostic and no recommendation,cli
 reject-context,Valid fixture with function-only expressions,Ask for advice in an unsupported context,Exit nonzero with a diagnostic and no recommendation,cli
 offline,Ollama unavailable,Run both known exact advice cases and validate the fixture,Results and exit statuses match repeated runs with the same fixture,naming.semantic
+scope-cwd,Shared fixture with a user atom scoped to chish-chosh-gloss and another project,Run get user advice from each listed project directory,Exit zero and print getUser in both directories,glossary.scope
+scope-filter,Same glossary fixture selected from an unlisted project directory,Run get user advice,Exit nonzero and leave stdout empty,glossary.scope
+scope-override,Same glossary fixture selected from an unlisted project directory,Run get user advice with --project chish-chosh-gloss,Exit zero and print getUser,glossary.scope
+scope-global,Shared fixture with globally visible get and account atoms,Run get account advice from both a listed and an unlisted project directory,Exit zero and print getAccount in both directories,glossary.scope
+scope-invalid,Fixture with an atom declaring both global true and projects,Run gloss validate from an unlisted directory,Exit nonzero and identify the invalid atom on stderr,glossary.scope

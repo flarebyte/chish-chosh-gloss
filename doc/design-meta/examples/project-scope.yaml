@@ -1,0 +1,14 @@
+atoms:
+  user:
+    kind: noun
+    meaning: person using the product
+    projects: [chish-chosh-gloss, another-project]
+  account:
+    kind: noun
+    meaning: record that identifies a customer
+    global: true
+concepts:
+  current_user:
+    projects: [chish-chosh-gloss]
+  access_token:
+    global: true

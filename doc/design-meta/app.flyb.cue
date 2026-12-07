@@ -10,7 +10,7 @@ reports: [{
 	sections: [
 		#Section & {title: "Overview and milestones", _entries: ["project"]},
 		#Section & {title: "Requirements", _entries: ["usecases", "constraints", "acceptance", "glossary-concepts"]},
-		#Section & {title: "Usage and draft contracts", _entries: ["grammar", "atoms", "compounds", "expressions", "cli", "first-milestone", "payloads"]},
+		#Section & {title: "Usage and draft contracts", _entries: ["grammar", "atoms", "compounds", "expressions", "cli", "first-milestone", "payloads", "project-scope"]},
 	]
 }]
 
@@ -34,6 +34,7 @@ notes: [
 	{name: "grammar", title: "Draft grammar", filepath: "examples/grammar.md"},
 	{name: "payloads", title: "Draft JSON payloads", filepath: "examples/payloads.ts"},
 	{name: "project", title: "Scope and open decisions", filepath: "examples/project.md"},
+	{name: "project-scope", title: "Project scope fields on draft glossary entries", filepath: "examples/project-scope.yaml"},
 	{name: "usecases", title: "Use cases", filepath: "examples/usecases.csv"} & #Table,
 ]
 relationships: []

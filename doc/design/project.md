@@ -11,14 +11,20 @@ Chish Chosh Gloss is a CLI for developers who need consistent names for code and
 
 A glossary describes atoms (verbs, nouns, adjectives and optional qualifiers), compounds, expressions and concept overrides. Advice tokenizes a phrase, matches a fixed pattern, validates its parts and target surface, ranks eligible matches and renders the chosen expression. Concepts can supply preferred expressions for important meanings. Surface renderers turn a structured expression into names appropriate for functions, routes and database columns.
 
-**First milestone — Exact TypeScript function advice.** Load a local YAML fixture with atoms and function expressions for `get user` and `fetch user`. Support `validate` and concise `advise` for the `verb + noun` pattern on `ts:function`. Valid advice prints one name and a newline. Failures emit diagnostics on stderr and leave stdout empty. Verify through CLI subprocesses with Ollama unavailable. Use the acceptance table as the pass/fail checklist. A proposed starting convention is one `glossary.yaml` in the working directory.
+**Project scope.** On each command, use the current working directory’s basename as the default project ID. For example, running in `/work/chish-chosh-gloss` selects `chish-chosh-gloss`. An explicit `--project <id>` overrides that selection. Compare IDs exactly and case-sensitively. Commands select one active project per invocation. Entries can belong to several projects.
+
+Maintainers can add `projects: [chish-chosh-gloss, another-project]` or `global: true` directly to an existing atom or concept. A declaration may use either a nonempty list of unique, nonblank IDs or the literal flag `global: true`. Existing entries without either field are global. The same vocabulary IDs and definitions are reused across projects.
+
+Apply the project filter before advice, generation, resolution, explanations, listing, search and batch results. An expression is eligible only if all of its component atoms are visible, including atoms within compounds. A visible concept can offer only eligible expressions. Embedding search ranks eligible entries and must never return an out-of-scope entry as an alternative. `gloss validate` checks the whole glossary so a maintainer can catch invalid scope declarations and references from any directory.
+
+**First milestone — Exact TypeScript function advice.** Load a local YAML fixture with atoms and function expressions for `get user` and `fetch user`. Include working-directory selection, the project override and atom scoping. Apply concept scoping when concept commands are added. Support `validate` and concise `advise` for the `verb + noun` pattern on `ts:function`. Valid advice prints one name and a newline. Failures emit diagnostics on stderr and leave stdout empty. Verify through CLI subprocesses with Ollama unavailable. Use the acceptance table as the pass/fail checklist. A proposed starting convention is one `glossary.yaml` in the working directory.
 
 **Later milestones.** Add glossary browsing, deprecation filtering, synonym resolution and concept explanations. Add multi-surface rendering, explicit advice, machine-readable output and batch advice after settling their contracts. Add embedding-assisted lookup after defining ranking and failure behavior. Semantic retrieval suggests existing glossary expressions and uses the same validation and rendering rules as exact advice.
 
 **Open decisions**
 
 - Confirm the main implementation language. The repository build settings currently name Go.
-- Settle first-milestone glossary discovery, schema and diagnostics. Decide normalization, duplicate handling and numeric failure codes. Decide how to merge glossaries if multiple sources are introduced.
+- Settle first-milestone glossary discovery, schema and diagnostics. Decide normalization, duplicate handling and numeric failure codes. Decide how to merge glossaries if multiple sources are introduced. Confirm whether nested invocations should eventually discover a project root. The proposed baseline uses the immediate directory basename.
 - Specify concepts, synonyms and override precedence. The draft YAML fragments are incomplete: `name` and `current` need definitions for the examples that use them.
 - Define context and surface combinations and their renderers. Use one expression when comparing names across surfaces.
 - Assign the JSON sketches to commands and decide field semantics, including concept or expression IDs versus rendered names, confidence, errors and batch ordering. The existing advice sketch prefers `fetchUser` and is separate from the CLI sketch for `get current user`.
@@ -41,6 +47,11 @@ A glossary describes atoms (verbs, nouns, adjectives and optional qualifiers), c
 | Ask for advice on a surface unsupported in the first milestone | cli | Exit nonzero with a diagnostic and no recommendation | reject-surface | Valid fixture with function-only expressions |
 | Ask for advice in an unsupported context | cli | Exit nonzero with a diagnostic and no recommendation | reject-context | Valid fixture with function-only expressions |
 | Run both known exact advice cases and validate the fixture | naming.semantic | Results and exit statuses match repeated runs with the same fixture | offline | Ollama unavailable |
+| Run get user advice from each listed project directory | glossary.scope | Exit zero and print getUser in both directories | scope-cwd | Shared fixture with a user atom scoped to chish-chosh-gloss and another project |
+| Run get user advice | glossary.scope | Exit nonzero and leave stdout empty | scope-filter | Same glossary fixture selected from an unlisted project directory |
+| Run get user advice with --project chish-chosh-gloss | glossary.scope | Exit zero and print getUser | scope-override | Same glossary fixture selected from an unlisted project directory |
+| Run get account advice from both a listed and an unlisted project directory | glossary.scope | Exit zero and print getAccount in both directories | scope-global | Shared fixture with globally visible get and account atoms |
+| Run gloss validate from an unlisted directory | glossary.scope | Exit nonzero and identify the invalid atom on stderr | scope-invalid | Fixture with an atom declaring both global true and projects |
 
 #### Constraints
 
@@ -52,6 +63,10 @@ A glossary describes atoms (verbs, nouns, adjectives and optional qualifiers), c
 | naming | surface | Enforce allowed surfaces before rendering a name |
 | naming.semantic | model-role | Use Ollama only for embeddings and derive names and explanations from glossary data and rules |
 | naming.semantic | embedding-inputs | Precompute embeddings for terms and expressions at startup or reuse cached vectors |
+| glossary.scope | cwd-project | Use the basename of the current working directory as the project ID unless --project explicitly supplies an ID |
+| glossary.scope | entry-scope | An atom or concept may declare a nonempty projects list or global true. Legacy entries with neither declaration are global. |
+| glossary.scope | scope-filter | Filter entries before matching ranking or displaying vocabulary; require all parts of a candidate expression to be in scope |
+| glossary.scope | scope-validation | Validate scope declarations and references across the complete glossary even when invoked from a project with a restricted view |
 
 #### Specification concept registry
 
@@ -61,6 +76,7 @@ A glossary describes atoms (verbs, nouns, adjectives and optional qualifiers), c
 | Rule-based naming and rendering | naming |  |
 | Embedding-assisted lookup | naming.semantic | naming |
 | Command-line behavior and output | cli |  |
+| Project and global vocabulary visibility | glossary.scope | glossary |
 
 #### Use cases
 
@@ -73,6 +89,7 @@ A glossary describes atoms (verbs, nouns, adjectives and optional qualifiers), c
 | Generate corresponding names for multiple surfaces | naming | Later | generate | Developer |
 | Consume structured advice and submit batches | cli | Later | automate | Script or AI agent |
 | Find relevant glossary expressions for a phrase without an exact match | naming.semantic | Later | semantic | Developer |
+| Reuse a glossary across projects while controlling which atoms and concepts each project can see | glossary.scope | First milestone for atoms and later for glossary concepts | scope | Glossary maintainer |
 
 ## Usage and draft contracts
 
@@ -170,6 +187,11 @@ gloss advise "get widget" --context ts --surface function --format concise
 gloss advise "user get" --context ts --surface function --format concise
 gloss advise "get user" --context ts --surface route --format concise
 gloss advise "get user" --context unknown --surface function --format concise
+
+# Run with the same shared glossary selected from each directory.
+(cd /work/chish-chosh-gloss && gloss advise "get user" --context ts --surface function --format concise)
+(cd /work/unlisted && gloss advise "get user" --project chish-chosh-gloss --context ts --surface function --format concise)
+(cd /work/unlisted && gloss advise "get account" --context ts --surface function --format concise)
 ```
 
 #### Draft grammar
@@ -271,5 +293,24 @@ export const rankedMatch: RankedMatchSketch = {
 
 export type BatchAdviceInputSketch = string[];
 export const batchInput: BatchAdviceInputSketch = ["get user", "fetch user", "user name"];
+```
+
+#### Project scope fields on draft glossary entries
+
+```yaml
+atoms:
+  user:
+    kind: noun
+    meaning: person using the product
+    projects: [chish-chosh-gloss, another-project]
+  account:
+    kind: noun
+    meaning: record that identifies a customer
+    global: true
+concepts:
+  current_user:
+    projects: [chish-chosh-gloss]
+  access_token:
+    global: true
 ```
 
