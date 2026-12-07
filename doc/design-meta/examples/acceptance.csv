@@ -1,0 +1,9 @@
+id,setup,action,expected,concept
+validate-valid,Complete local fixture with get fetch and user,Run gloss validate,Exit zero,glossary
+validate-broken,Fixture containing an expression with an undefined part,Run gloss validate,Exit nonzero and identify the expression and missing part on stderr,glossary
+advise-exact,Valid fixture defining get_user and fetch_user for functions,Ask for concise ts:function advice for get user and fetch user,Exit zero and print getUser or fetchUser respectively to stdout,naming
+reject-unknown,Valid fixture without widget,Ask for ts:function advice for get widget,Exit nonzero with a diagnostic on stderr and no recommendation on stdout,naming
+reject-order,Valid fixture with only the verb-plus-noun expressions for get and fetch,Ask for ts:function advice for user get,Exit nonzero with a diagnostic and no reordered recommendation,naming
+reject-surface,Valid fixture with function-only expressions,Ask for advice on a surface unsupported in the first milestone,Exit nonzero with a diagnostic and no recommendation,cli
+reject-context,Valid fixture with function-only expressions,Ask for advice in an unsupported context,Exit nonzero with a diagnostic and no recommendation,cli
+offline,Ollama unavailable,Run both known exact advice cases and validate the fixture,Results and exit statuses match repeated runs with the same fixture,naming.semantic

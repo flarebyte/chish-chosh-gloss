@@ -1,0 +1,7 @@
+id,rule,concept
+known-parts,Every part of an accepted expression must exist in the glossary,glossary
+word-order,Match fixed word patterns and preserve order when rendering,naming
+verb-meaning,Preserve semantic distinctions such as get for available data and fetch for remote or asynchronous retrieval,naming
+surface,Enforce allowed surfaces before rendering a name,naming
+model-role,Use Ollama only for embeddings and derive names and explanations from glossary data and rules,naming.semantic
+embedding-inputs,Precompute embeddings for terms and expressions at startup or reuse cached vectors,naming.semantic
