@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 590" role="img" aria-labelledby="title description">
+  <title id="title">What each embedding technology covers</title>
+  <desc id="description">An arrow on the left points from lower-level tensor storage to higher-level device execution. Safetensors covers storage, GGUF adds model metadata, ONNX describes the computation graph, Core ML spans a converted model and device execution, and MLX provides array operations and unified-memory execution with model code supplied by the embedding library. The positions are conceptual.</desc>
+  <defs>
+    <linearGradient id="paper" x2="0" y2="1">
+      <stop stop-color="#f7f8ff"/>
+      <stop offset="1" stop-color="#eef1f8"/>
+    </linearGradient>
+    <marker id="arrowhead" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M1 1l10 5-10 5z" fill="#526582"/>
+    </marker>
+    <style>
+      text { font-family: system-ui, sans-serif; fill: #182740; }
+      .title { font-size: 32px; font-weight: 700; }
+      .axis { font-size: 14px; font-weight: 650; fill: #405578; }
+      .name { font-size: 21px; font-weight: 700; }
+      .detail { font-size: 14px; fill: #35496a; }
+      .caption { font-size: 14px; fill: #405578; }
+      .guide { stroke: #b9c6da; stroke-dasharray: 3 8; }
+      .range { stroke-width: 17; stroke-linecap: round; }
+    </style>
+  </defs>
+  <rect width="1000" height="590" rx="22" fill="url(#paper)"/>
+  <text x="45" y="58" class="title">What each embedding technology covers</text>
+  <path d="M75 511V145" fill="none" stroke="#526582" stroke-width="3" marker-end="url(#arrowhead)"/>
+  <text x="31" y="124" class="axis">High level</text>
+  <text x="33" y="535" class="axis">Low level</text>
+
+  <g class="guide">
+    <path d="M206 175H954"/>
+    <path d="M206 285H954"/>
+    <path d="M206 390H954"/>
+    <path d="M206 495H954"/>
+  </g>
+  <g class="axis">
+    <text x="98" y="172">Device</text>
+    <text x="98" y="190">execution</text>
+    <text x="98" y="282">Model</text>
+    <text x="98" y="300">computation</text>
+    <text x="98" y="387">Model</text>
+    <text x="98" y="405">packaging</text>
+    <text x="98" y="500">Tensor storage</text>
+  </g>
+
+  <g transform="translate(245 0)">
+    <path d="M0 490v5" class="range" stroke="#6a68b3"/>
+    <text x="17" y="468" class="name">Safetensors</text>
+    <text x="17" y="490" class="detail">Tensor weights</text>
+  </g>
+  <g transform="translate(410 0)">
+    <path d="M0 390v105" class="range" stroke="#3b977b"/>
+    <text x="17" y="398" class="name">GGUF</text>
+    <text x="17" y="420" class="detail">Weights, metadata</text>
+    <text x="17" y="439" class="detail">and tokenizer data</text>
+  </g>
+  <g transform="translate(560 0)">
+    <path d="M0 285v210" class="range" stroke="#397bb8"/>
+    <text x="17" y="307" class="name">ONNX</text>
+    <text x="17" y="329" class="detail">Operator graph</text>
+    <text x="17" y="348" class="detail">and weights</text>
+  </g>
+  <g transform="translate(700 0)">
+    <path d="M0 175v320" class="range" stroke="#bc698b"/>
+    <text x="17" y="181" class="name">Core ML</text>
+    <text x="17" y="203" class="detail">Model package</text>
+    <text x="17" y="222" class="detail">and OS-managed</text>
+    <text x="17" y="241" class="detail">execution</text>
+  </g>
+  <g transform="translate(848 0)">
+    <path d="M0 175v110" class="range" stroke="#ab732a"/>
+    <text x="17" y="181" class="name">MLX</text>
+    <text x="17" y="203" class="detail">Array operations</text>
+    <text x="17" y="222" class="detail">and unified-memory</text>
+    <text x="17" y="241" class="detail">execution</text>
+  </g>
+  <text x="45" y="563" class="caption">The spans show conceptual coverage. The inference stack supplies the remaining pieces.</text>
+</svg>
