@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 590" role="img" aria-labelledby="title description">
   <title id="title">What each embedding technology covers</title>
-  <desc id="description">Five conceptual layers run from hardware execution at the bottom through weights, computation graph and model architecture to the application or inference API at the top. Safetensors stores weights. GGUF stores weights and architecture metadata. ONNX describes a graph and its weights. Core ML spans the model package and platform runtime. MLX supplies computation and hardware execution through its framework.</desc>
+  <desc id="description">Five conceptual layers run from hardware execution at the bottom through weights, computation graph and model architecture to the application or inference API at the top. Safetensors stores weights. GGUF stores weights and architecture metadata. ONNX describes a graph and its weights. Core ML spans the model package and platform runtime, with an export, conversion and validation step before deployment. MLX supplies computation and hardware execution through its framework.</desc>
   <defs>
     <linearGradient id="paper" x2="0" y2="1">
       <stop stop-color="#f7f8ff"/>
@@ -65,7 +65,12 @@
     <text x="17" y="346" class="detail">and weights</text>
   </g>
   <g transform="translate(708 0)">
-    <path d="M0 166V494" class="range" stroke="#bc698b"/>
+    <path d="M0 166V215 M0 294V494" class="range" stroke="#bc698b"/>
+    <path d="M0 228V281" stroke="#8b4b68" stroke-width="4" stroke-dasharray="4 6"/>
+    <circle cy="248" r="7" fill="#fff" stroke="#8b4b68" stroke-width="3"/>
+    <text x="17" y="241" class="detail" font-weight="700">Conversion step</text>
+    <text x="17" y="261" class="detail">Export and convert</text>
+    <text x="17" y="280" class="detail">Verify embeddings</text>
     <text x="17" y="157" class="name">Core ML</text>
     <text x="17" y="181" class="detail">Inference API</text>
     <text x="17" y="334" class="detail">Converted model</text>
@@ -80,5 +85,5 @@
     <text x="17" y="479" class="detail">Unified-memory</text>
     <text x="17" y="498" class="detail">CPU / GPU</text>
   </g>
-  <text x="45" y="563" class="caption">Spans and dots show conceptual coverage. Dotted connectors link separate layers.</text>
+  <text x="45" y="563" class="caption">Spans and dots show coverage. The hollow marker indicates build-time work.</text>
 </svg>

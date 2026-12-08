@@ -41,7 +41,7 @@ config: {
 		{
 			name:        "core_ml"
 			title:       "Core ML model package"
-			description: "Deploys a converted model through Apple's framework, which schedules execution across allowed CPU, GPU and Neural Engine resources where supported. Gloss needs a native integration or helper, tokenizer and any processing omitted from the converted graph. Verify deployment target and actual device placement. [Apple Core ML](https://developer.apple.com/documentation/coreml)"
+			description: "Deploys a converted model through Apple's framework, which schedules execution across allowed CPU, GPU and Neural Engine resources where supported. Gloss needs a native integration or helper, tokenizer and any processing omitted from the converted graph. A usable package depends on exporting and converting the chosen checkpoint for the minimum macOS version. Check operator and input-shape support, then compare embeddings and retrieval rankings against the reference model. Repeat those checks when the checkpoint or conversion settings change. Verify actual device placement. [Apple model conversion workflow](https://apple.github.io/coremltools/docs-guides/source/convert-pytorch-workflow.html) · [Apple Core ML](https://developer.apple.com/documentation/coreml)"
 		},
 		{
 			name:        "mlx_safetensors"
@@ -99,7 +99,7 @@ config: {
 _scores: [
 	{name: "gguf_llama_cpp", scores: {package_readiness: 5, cli_integration: 4, macos_execution: 5, portability: 4}, reason: "A compatible GGUF is typically close to a single model artifact. A local runtime or helper still needs distribution. Architecture and embedding conventions remain runtime-dependent."},
 	{name: "onnx_runtime", scores: {package_readiness: 3, cli_integration: 3, macos_execution: 4, portability: 5}, reason: "Portable graph and runtime with separate text handling and native-library packaging. Core ML acceleration varies with the export."},
-	{name: "core_ml", scores: {package_readiness: 3, cli_integration: 3, macos_execution: 5, portability: 1}, reason: "The OS provides the runtime. Model conversion and a native integration remain, and the deployable package targets Apple platforms."},
+	{name: "core_ml", scores: {package_readiness: 3, cli_integration: 3, macos_execution: 5, portability: 1}, reason: "The OS provides the runtime. Package readiness assumes a reproducible model export, conversion and embedding parity check. The CLI still needs a native integration, and the resulting package targets Apple platforms."},
 	{name: "mlx_safetensors", scores: {package_readiness: 2, cli_integration: 2, macos_execution: 5, portability: 2}, reason: "Strong Apple Silicon compute path. Portability and CLI packaging depend on the embedding implementation and its framework dependencies."},
 	{name: "safetensors_framework", scores: {package_readiness: 1, cli_integration: 1, macos_execution: 3, portability: 3}, reason: "Portable numerical weights with significant framework packaging. Accelerator coverage depends on the selected model and runtime."},
 ]

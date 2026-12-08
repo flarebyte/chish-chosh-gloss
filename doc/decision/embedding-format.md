@@ -27,7 +27,7 @@ Packages tensors, quantization and metadata, typically including tokenizer data,
 Standardizes operators and a graph with weights or external tensor data for interoperable execution. The graph can include pooling and normalization if exported that way. A typical export still needs tokenizer assets and a text-to-tensor wrapper. ONNX Runtime supplies CPU execution and an optional Core ML provider for supported operators. Check opset coverage, graph partitioning and CPU fallback. [ONNX introduction](https://onnx.ai/onnx/intro/) · [Core ML execution provider](https://onnxruntime.ai/docs/execution-providers/CoreML-ExecutionProvider.html)
 
 ### Core ML model package
-Deploys a converted model through Apple's framework, which schedules execution across allowed CPU, GPU and Neural Engine resources where supported. Gloss needs a native integration or helper, tokenizer and any processing omitted from the converted graph. Verify deployment target and actual device placement. [Apple Core ML](https://developer.apple.com/documentation/coreml)
+Deploys a converted model through Apple's framework, which schedules execution across allowed CPU, GPU and Neural Engine resources where supported. Gloss needs a native integration or helper, tokenizer and any processing omitted from the converted graph. A usable package depends on exporting and converting the chosen checkpoint for the minimum macOS version. Check operator and input-shape support, then compare embeddings and retrieval rankings against the reference model. Repeat those checks when the checkpoint or conversion settings change. Verify actual device placement. [Apple model conversion workflow](https://apple.github.io/coremltools/docs-guides/source/convert-pytorch-workflow.html) · [Apple Core ML](https://developer.apple.com/documentation/coreml)
 
 ### Safetensors with MLX
 MLX is a compute framework built around unified memory. It runs the model implementation, commonly loading weights from Safetensors. An embedding library or helper supplies architecture and preprocessing. Packaging that code and its dependencies is part of the CLI deployment. [MLX documentation](https://ml-explore.github.io/mlx/build/html/index.html) · [MLX embeddings library](https://github.com/Blaizzy/mlx-embeddings)
@@ -98,7 +98,7 @@ Scores:
 - macos_execution: 4
 
 ##### Core ML model package
-The OS provides the runtime. Model conversion and a native integration remain, and the deployable package targets Apple platforms.
+The OS provides the runtime. Package readiness assumes a reproducible model export, conversion and embedding parity check. The CLI still needs a native integration, and the resulting package targets Apple platforms.
 
 Scores:
 - package_readiness: 3
@@ -146,7 +146,7 @@ Scores:
 - portability: 5
 
 ##### Core ML model package
-The OS provides the runtime. Model conversion and a native integration remain, and the deployable package targets Apple platforms.
+The OS provides the runtime. Package readiness assumes a reproducible model export, conversion and embedding parity check. The CLI still needs a native integration, and the resulting package targets Apple platforms.
 
 Scores:
 - cli_integration: 3
