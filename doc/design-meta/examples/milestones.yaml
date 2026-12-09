@@ -12,7 +12,7 @@ verification: >-
   Use cli-usecases.csv for normal and edge cases for every invocation. Use acceptance.csv
   for cross-cutting behavior, including invalid references, exact advice, project overrides,
   and visibility. Verify with CLI subprocesses and Ollama unavailable. The proposed starting
-  convention is a glossary.yaml in the working directory.
+  convention is one glossary.yaml in the working directory or an explicit --glossary path.
 
 later_milestones: >-
   Evaluate embedding-assisted search against the lexical baseline. Consider a semantic

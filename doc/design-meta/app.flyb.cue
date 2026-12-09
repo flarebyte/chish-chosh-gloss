@@ -9,7 +9,7 @@ reports: [{
 	filepath: "../design/project.md"
 	sections: [
 		#Section & {title: "Overview and milestones", _entries: ["project", "milestones", "open-decisions"]},
-		#Section & {title: "Requirements", _entries: ["usecases", "cli-usecases", "cli-flows", "constraints", "acceptance", "glossary-concepts"]},
+		#Section & {title: "Requirements", _entries: ["usecases", "cli-usecases", "cli-flows", "constraints", "glossary-contract", "acceptance", "glossary-concepts"]},
 		#Section & {title: "Usage and draft contracts", _entries: ["grammar", "atoms", "compounds", "expressions", "cli", "cli-outputs", "payloads", "project-scope", "topics"]},
 	]
 }]
@@ -96,6 +96,7 @@ notes: [
 	{name: "expressions", title: "Draft expressions", filepath: "examples/expressions.yaml"},
 	{name: "glossary-concepts", title: "Specification concept registry", filepath: "examples/concepts.csv"} & #Table,
 	{name: "grammar", title: "Draft grammar", filepath: "examples/grammar.yaml"},
+	{name: "glossary-contract", title: "Glossary loading and validation", filepath: "examples/glossary-contract.yaml"},
 	{name: "payloads", title: "Draft JSON payloads", filepath: "examples/payloads.ts"},
 	{name: "project", title: "Glossary behavior and scope", filepath: "examples/project.yaml"},
 	{name: "milestones", title: "Milestones", filepath: "examples/milestones.yaml"},

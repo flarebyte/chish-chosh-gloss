@@ -1,10 +1,5 @@
 open_decisions:
   - >-
-    Settle first-milestone glossary discovery, schema and diagnostics. Decide normalization,
-    duplicate handling and numeric failure codes. Decide how to merge glossaries if multiple
-    sources are introduced. Confirm whether nested invocations should eventually discover a
-    project root. The proposed baseline uses the immediate directory basename.
-  - >-
     Specify concepts, synonyms and override precedence. Decide whether to add topic filtering to
     advice and search or allow multiple topic filters in one invocation. The draft YAML
     fragments are incomplete: name and current need definitions for the examples that use them.
