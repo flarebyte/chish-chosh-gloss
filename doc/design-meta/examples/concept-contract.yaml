@@ -1,0 +1,30 @@
+concept:
+  id: Exact case-sensitive key in the concepts map.
+  meaning: Required nonblank definition used by explain.
+  aliases: Optional list of synonymous phrases compared using phrase normalization.
+  preferred_expressions: Optional ordered list of expression IDs. First eligible expression wins for a requested surface.
+  validation:
+    - Reject unknown or repeated IDs in preferred_expressions.
+    - Reject duplicate normalized aliases on a single concept.
+    - Allow shared aliases across concepts. Resolve them only when visibility and topic leave one match.
+
+precedence:
+  resolve:
+    - Filter concepts by project and by topic when given.
+    - Look up the exact concept ID first.
+    - Otherwise look up the normalized alias. Return a unique match or report no match or ambiguity.
+  explain:
+    - Look up the exact visible concept ID and show its authored definition.
+    - List preferred expressions in declared order after removing entries outside the active project.
+  advice_and_generation:
+    - Use an eligible exact expression for the input phrase first. Preserve explicit verb meaning.
+    - If an exact expression exists but is ineligible for the target, report the failure without substituting a different expression.
+    - Otherwise resolve the input as a concept ID or alias.
+    - Choose the first preferred expression eligible for the active project and target surface.
+    - Report no recommendation if the concept is ambiguous or has no eligible preference.
+    - For generation choose one expression eligible for all requested surfaces and render it across those surfaces.
+  topic_filter:
+    commands: [resolve, explain]
+    limit: One exact topic ID per invocation.
+    invalid_usage: Repeating --topic or using it with advice, batch advice, generation or search exits 2.
+    deferred: Topic filtering for advice and search and any multi-topic match rules.

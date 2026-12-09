@@ -1,0 +1,46 @@
+delivery: Follow-up after the local CLI milestone
+command: gh gloss search <query> --semantic --json
+
+model:
+  backend: Local Ollama /api/embed
+  initial_model: "embeddinggemma:300m"
+  expected_dimensions: 768
+  identity: Use the full digest of the installed model. Record it for benchmarks and cache reuse.
+  provisioning: Report the missing model and the manual pull command. A semantic query never downloads a model automatically.
+  sources:
+    - https://ollama.com/library/embeddinggemma
+    - https://ai.google.dev/gemma/docs/embeddinggemma/model_card
+    - https://docs.ollama.com/api/embed
+    - https://docs.ollama.com/api/tags
+
+inputs:
+  query_template: "task: search result | query: {query}"
+  expression_template: "title: {expression_id} | text: {ordered_words}. {meaning}"
+  selection: Apply current project visibility before scoring. Rank expressions only in this trial.
+  validation: Require finite nonzero vectors of the expected length. Disable silent truncation.
+
+ranking:
+  metric: Cosine similarity
+  minimum_similarity: 0.60
+  maximum_matches: 5
+  defaults_status: Provisional trial settings. Tune on labelled glossary positives and unrelated queries before wider rollout.
+  ordering: Compare unrounded scores descending. Break equal scores by expression ID ascending with a case-sensitive lexical comparison.
+  empty_result: Exit 0 and return an empty matches array when no eligible score meets the inclusive threshold.
+  interpretation: Scores measure similarity. Semantic search returns suggestions and never selects a canonical concept or expression on its own.
+
+cache:
+  identity: Key each vector by model digest, dimensions, preprocessing version and a hash of the exact text sent for embedding.
+  reuse: Reuse valid vectors for unchanged inputs. Re-embed entries whose embedding text changes.
+  rebuild: Use a separate cache namespace when model digest, dimensions or preprocessing version changes.
+  eligibility: Use the current glossary and project scope on every search. A deleted or restricted entry cannot appear merely because its vector is cached.
+  recovery: Treat unreadable or invalid vectors as misses. Publish only complete cache entries.
+
+failure:
+  backend_unavailable: Exit 1 with empty stdout and an actionable stderr diagnostic. Do not substitute lexical results for an explicit semantic request.
+  actionable_details: Distinguish an unreachable Ollama service, a missing model, a timeout and an invalid embedding response.
+  lexical_behavior: The search command without --semantic and all exact commands continue to work independently of Ollama.
+
+verification:
+  - Use controlled vectors to test the inclusive threshold, result limit, tie order and empty result.
+  - Compare semantic search against lexical search on engineering paraphrases, confusable terms and unrelated queries before revising defaults.
+  - Record model digest, threshold, retrieval quality, cold and warm latency and cache behavior.

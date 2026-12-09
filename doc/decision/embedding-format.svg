@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 590" role="img" aria-labelledby="title description">
+  <title id="title">What each embedding technology covers</title>
+  <desc id="description">Five conceptual layers run from hardware execution at the bottom through weights, computation graph and model architecture to the application or inference API at the top. Safetensors stores weights. GGUF stores weights and architecture metadata. ONNX describes a graph and its weights. Core ML spans the model package and platform runtime, with an export, conversion and validation step before deployment. MLX supplies computation and hardware execution through its framework.</desc>
+  <defs>
+    <linearGradient id="paper" x2="0" y2="1">
+      <stop stop-color="#f7f8ff"/>
+      <stop offset="1" stop-color="#eef1f8"/>
+    </linearGradient>
+    <marker id="arrowhead" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M1 1l10 5-10 5z" fill="#526582"/>
+    </marker>
+    <style>
+      text { font-family: system-ui, sans-serif; fill: #182740; }
+      .title { font-size: 32px; font-weight: 700; }
+      .axis { font-size: 14px; font-weight: 650; fill: #405578; }
+      .name { font-size: 21px; font-weight: 700; }
+      .detail { font-size: 14px; fill: #35496a; }
+      .caption { font-size: 14px; fill: #405578; }
+      .guide { stroke: #b9c6da; stroke-dasharray: 3 8; }
+      .range { stroke-width: 17; stroke-linecap: round; }
+    </style>
+  </defs>
+  <rect width="1000" height="590" rx="22" fill="url(#paper)"/>
+  <text x="45" y="58" class="title">What each embedding technology covers</text>
+  <path d="M75 511V145" fill="none" stroke="#526582" stroke-width="3" marker-end="url(#arrowhead)"/>
+  <text x="31" y="124" class="axis">High level</text>
+  <text x="33" y="535" class="axis">Low level</text>
+
+  <g class="guide">
+    <path d="M225 166H954"/>
+    <path d="M225 248H954"/>
+    <path d="M225 330H954"/>
+    <path d="M225 412H954"/>
+    <path d="M225 494H954"/>
+  </g>
+  <g class="axis">
+    <text x="98" y="162">Application /</text>
+    <text x="98" y="180">inference API</text>
+    <text x="98" y="244">Model</text>
+    <text x="98" y="262">architecture</text>
+    <text x="98" y="326">Computation</text>
+    <text x="98" y="344">graph</text>
+    <text x="98" y="416">Weights / tensors</text>
+    <text x="98" y="490">Hardware</text>
+    <text x="98" y="508">execution</text>
+  </g>
+
+  <g transform="translate(245 0)">
+    <circle cy="412" r="9" fill="#6a68b3"/>
+    <text x="17" y="394" class="name">Safetensors</text>
+    <text x="17" y="414" class="detail">Tensor weights</text>
+  </g>
+  <g transform="translate(410 0)">
+    <path d="M0 248V412" fill="none" stroke="#3b977b" stroke-width="2" stroke-dasharray="3 7"/>
+    <circle cy="248" r="9" fill="#3b977b"/>
+    <circle cy="412" r="9" fill="#3b977b"/>
+    <text x="17" y="232" class="name">GGUF</text>
+    <text x="17" y="252" class="detail">Architecture metadata</text>
+    <text x="17" y="416" class="detail">Weights</text>
+  </g>
+  <g transform="translate(575 0)">
+    <path d="M0 330v82" class="range" stroke="#397bb8"/>
+    <text x="17" y="303" class="name">ONNX</text>
+    <text x="17" y="327" class="detail">Operator graph</text>
+    <text x="17" y="346" class="detail">and weights</text>
+  </g>
+  <g transform="translate(708 0)">
+    <path d="M0 166V215 M0 294V494" class="range" stroke="#bc698b"/>
+    <path d="M0 228V281" stroke="#8b4b68" stroke-width="4" stroke-dasharray="4 6"/>
+    <circle cy="248" r="7" fill="#fff" stroke="#8b4b68" stroke-width="3"/>
+    <text x="17" y="241" class="detail" font-weight="700">Conversion step</text>
+    <text x="17" y="261" class="detail">Export and convert</text>
+    <text x="17" y="280" class="detail">Verify embeddings</text>
+    <text x="17" y="157" class="name">Core ML</text>
+    <text x="17" y="181" class="detail">Inference API</text>
+    <text x="17" y="334" class="detail">Converted model</text>
+    <text x="17" y="498" class="detail">OS-managed</text>
+  </g>
+  <g transform="translate(848 0)">
+    <path d="M0 330V494" fill="none" stroke="#ab732a" stroke-width="2" stroke-dasharray="3 7"/>
+    <circle cy="330" r="9" fill="#ab732a"/>
+    <circle cy="494" r="9" fill="#ab732a"/>
+    <text x="17" y="303" class="name">MLX</text>
+    <text x="17" y="334" class="detail">Array operations</text>
+    <text x="17" y="479" class="detail">Unified-memory</text>
+    <text x="17" y="498" class="detail">CPU / GPU</text>
+  </g>
+  <text x="45" y="563" class="caption">Spans and dots show coverage. The hollow marker indicates build-time work.</text>
+</svg>

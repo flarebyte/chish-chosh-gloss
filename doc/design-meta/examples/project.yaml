@@ -1,0 +1,62 @@
+delivery:
+  language: Go
+  distribution: Precompiled GitHub CLI extension
+  future_release_repository: flarebyte/gh-chish-chosh-gloss
+  extension_command: gh chish-chosh-gloss
+  alias_command: gh gloss
+  alias_setup: gh alias set gloss chish-chosh-gloss
+  primary_platform: Apple Silicon macOS
+
+purpose: >-
+  Chish Chosh Gloss is a CLI for developers who need consistent names for code and data,
+  maintainers who curate a shared glossary, and scripts and AI agents that consume naming
+  advice.
+
+glossary_behavior: >-
+  A glossary describes atoms (verbs, nouns, adjectives and optional qualifiers), compounds,
+  expressions and concept overrides. Advice tokenizes a phrase, matches a fixed pattern,
+  validates its parts and target surface, ranks eligible matches and renders the chosen
+  expression. Concepts can supply preferred expressions for important meanings. Surface
+  renderers turn a structured expression into names appropriate for functions, routes and
+  database columns.
+
+project_scope:
+  - >-
+    On each command, use the current working directory’s basename as the default project ID. For
+    example, running in /work/chish-chosh-gloss selects chish-chosh-gloss. An explicit --project
+    <id> overrides that selection. Compare IDs exactly and case-sensitively. Commands select one
+    active project per invocation. Entries can belong to several projects.
+  - >-
+    Maintainers can add projects: [chish-chosh-gloss, another-project] or global: true directly
+    to an existing atom or concept. A declaration may use either a nonempty list of unique,
+    nonblank IDs or the literal flag global: true. Existing entries without either field are
+    global. The same vocabulary IDs and definitions are reused across projects.
+  - >-
+    Apply the project filter before advice, generation, resolution, explanations, statistics,
+    search and batch results. An expression is eligible only if all of its component atoms are
+    visible, including atoms within compounds. A visible concept can offer only eligible
+    expressions. Embedding search ranks eligible entries and must never return an out-of-scope
+    entry as an alternative. gh gloss validate checks the whole glossary so a maintainer can catch
+    invalid scope declarations and references from any directory.
+
+statistics: >-
+  Gloss stats reports counts for atoms, compounds, expressions and concepts visible in the
+  active project, including global entries. Count each visible entry once, even if it belongs
+  to several projects. The deprecated count is a subset of those entries. Search requires
+  a query and can restrict matches to deprecated entries.
+
+topics:
+  - >-
+    Maintainers can add topics: [tooling, automation] to an atom or concept. Topics are optional
+    vocabulary labels. They describe where a meaning is relevant, while project scope controls
+    where an entry is visible. Use gh gloss resolve "runner" --topic tooling to find the tooling
+    meaning or gh gloss explain task_runner --topic tooling to read the definition of a known
+    concept.
+  - >-
+    Resolve and explain accept one topic ID per invocation and compare it exactly.
+    Apply project visibility and topic filtering before ranking candidates. An explicit topic
+    matches entries tagged with that topic. Untagged entries remain eligible for unfiltered
+    lookup. Concept lookup uses the concept's own tags. Its supporting atoms still need to be
+    visible in the active project. A topic can distinguish meanings with a shared alias.
+    Handling ambiguity among entries within the same topic follows the command's normal
+    resolution rules.

@@ -1,0 +1,47 @@
+status: Proposed first-milestone baseline
+
+discovery:
+  default_file: ./glossary.yaml
+  override: --glossary <path>
+  rules:
+    - Load one file. Resolve a relative override against the invocation directory.
+    - Use the invocation directory basename as the active project unless --project supplies an ID.
+    - Selecting a glossary file leaves the active project unchanged.
+    - Nested directories use the same rule. Use explicit flags when the glossary or project lives elsewhere.
+    - A missing file fails with a diagnostic naming the attempted path.
+
+schema:
+  document: One YAML document containing a mapping.
+  categories:
+    atoms: Map IDs to kind and meaning, with optional project scope and topics.
+    compounds: Map IDs to ordered parts and meaning.
+    expressions: Map IDs to ordered parts, pattern, meaning and allowed_surfaces.
+    concepts: Map IDs to meaning and optional aliases, preferred_expressions, project scope and topics.
+  rules:
+    - An omitted category is empty. A present category must be a mapping.
+    - Require fields for each entry and reject unknown fields, unexpected types and unresolved references.
+    - Entry-level metadata may include deprecated with a boolean value.
+    - Validate the complete document before applying project or topic filters.
+    - Keep scope declarations consistent with the project's existing global and projects rules.
+    - Validate allowed_surfaces against the complete target IDs in the rendering contract.
+
+normalization:
+  identifiers: Compare entry IDs, references, project IDs and topic IDs exactly and case-sensitively.
+  phrases: Trim leading and trailing whitespace, collapse internal whitespace and fold case for phrase and alias matching.
+  preservation: Preserve word order and punctuation. Keep declared IDs and display text as authored.
+  duplicate_handling:
+    - Reject repeated YAML mapping keys and repeated entry IDs within a category.
+    - Reject repeated aliases on the same concept after normalization.
+    - Different concepts may share an alias. Apply project and topic filters and report ambiguity if multiple visible concepts still match.
+
+diagnostics:
+  stderr: Include the file path and field or entry when available. Include line and column when the parser provides them.
+  stdout: Reserve for command results. Leave it empty when the glossary cannot be loaded or validated.
+  exit_codes:
+    0: Successful command, including a search with zero matches.
+    1: Glossary load or validation failure, or a command that cannot produce its required result.
+    2: Invalid command usage, such as an unknown flag or a missing required argument.
+
+deferred:
+  - Multiple glossary sources and merge precedence.
+  - Parent-directory discovery and project-root detection.

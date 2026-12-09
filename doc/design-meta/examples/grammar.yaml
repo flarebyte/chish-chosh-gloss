@@ -1,0 +1,41 @@
+term_types:
+  verb: [get, fetch, create]
+  noun: [user, account]
+  adjective: [active, current]
+  qualifier:
+    optional: true
+    examples: [byId, fromApi]
+  compound: [user_name, access_token]
+
+core_patterns:
+  - parts: [verb, noun]
+    example: getUser
+  - parts: [verb, adjective, noun]
+    example: getActiveUser
+  - parts: [adjective, noun]
+    example: activeUser
+  - parts: [noun, noun]
+    example: userProfile
+  - parts: [verb, noun, qualifier]
+    example: getUserById
+
+rules:
+  - Preserve the fixed word order.
+  - Require all parts to exist in the glossary.
+  - Preserve verb meanings such as the distinction between get and fetch.
+  - Preserve noun order because userProfile and profileUser differ in meaning.
+
+rendering:
+  expression: get_current_user
+  examples:
+    "ts:function": getCurrentUser
+    "api:route": get-current-user
+    "sql:column": get_current_user
+
+concept_overrides:
+  description: Define preferred expressions and prevent invalid combinations for important meanings.
+  examples: [current_user, access_token]
+
+resolution_flow: [input, tokenize, match pattern, validate, rank, render]
+
+core_idea: A small set of word types, fixed patterns and automatic formatting keep naming consistent.

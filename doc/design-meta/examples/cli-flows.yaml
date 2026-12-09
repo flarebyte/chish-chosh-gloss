@@ -1,0 +1,118 @@
+shared_steps:
+  load_glossary: Read and parse the selected glossary using the agreed discovery rules.
+  visible_entries: Select the active project and apply project scope before lookup. Apply any supported topic filter before ranking.
+  exact_advice: Tokenize in the given order, match glossary patterns, and validate allowed surfaces. On no exact expression match resolve a concept ID or alias and select its first eligible preferred expression.
+  alias_lookup: Try an exact visible concept ID before a normalized alias. Return a unique match, report ambiguity, or report no match.
+  semantic_lookup: If enabled for the command, embed the query and compare only with cached vectors for eligible entries. Return ranked glossary candidates. Return an empty result when no eligible match reaches the threshold. For an unavailable backend report a diagnostic and fail the explicit semantic request.
+  output: Render command results from glossary data. Keep machine-readable stdout separate from diagnostics.
+
+flows:
+  advise-concise:
+    steps: [load_glossary, visible_entries, exact_advice, Print the preferred name and a newline.]
+    embeddings: Overkill for exact advice. Keep this path offline.
+    feasibility: Requires tokenization and surface rules. An unknown or reordered phrase should produce a diagnostic.
+
+  advise-explicit:
+    steps:
+      - Run exact advice.
+      - Explain the selected expression using declared meanings and rules.
+      - Include only eligible alternatives.
+    embeddings: Overkill. The glossary supplies the rationale.
+    feasibility: Requires enough authored meaning and rationale to explain why a term was chosen.
+
+  advise-json:
+    steps:
+      - Run exact advice.
+      - Serialize the recommendation and eligible alternatives as one JSON document.
+    embeddings: Overkill. Changing the output format does not change how advice is selected.
+    feasibility: Emit the advice result shape on success and keep stdout empty on failure.
+
+  generate-surfaces:
+    steps:
+      - Resolve the source expression and validate each requested target.
+      - Render the same expression through each eligible surface renderer.
+      - Report any target that cannot be rendered.
+    embeddings: Overkill. This command maps a known expression across surfaces.
+    feasibility: Requires a renderer for each target and a decision on partial output.
+
+  resolve-alias:
+    steps:
+      - Look up the phrase in the project-visible concept and alias index.
+      - Return the unique exact concept ID or report known ambiguity.
+      - For a no-match result, report no match. A later backend could offer semantic suggestions.
+    embeddings: Potentially useful for paraphrases missing from the alias index. Preserve exact aliases and surface known ambiguity.
+    feasibility: Start with the alias index. Establish score thresholds and how to show uncertain candidates before enabling semantic fallback.
+
+  explain-concept:
+    steps:
+      - Find the given concept ID in the visible glossary.
+      - Show its definition, rationale and eligible preferred expressions.
+    embeddings: Overkill. A stable ID addresses an authored definition.
+    feasibility: Requires a concept schema with authored explanations.
+
+  stats-visible:
+    steps:
+      - Select the visible glossary entries.
+      - Count each entry once by kind and count the deprecated subset.
+    embeddings: Overkill. Counts come from glossary records.
+    feasibility: A single scan or precomputed index suffices. Verify zero counts and project visibility.
+
+  search-user:
+    steps:
+      - Search visible names, aliases and descriptions lexically.
+      - Rank and return lexical results according to the search contract.
+      - Consider semantic retrieval for queries that phrase the meaning differently.
+    embeddings: Best candidate for a trial. Search can surface related terms as suggestions while leaving exact lexical hits easy to identify.
+    feasibility: Use lexical search as the baseline. Apply the semantic search contract and compare top-k quality on short engineering phrases before adding vectors.
+
+  search-deprecated:
+    steps:
+      - Select project-visible entries marked deprecated.
+      - Search those entries lexically and return matches or an empty result.
+    embeddings: Overkill for the first version. If semantic search is later shared, filter to deprecated entries before ranking.
+    feasibility: Requires a deprecation field and the same search contract as the unfiltered command.
+
+  validate-glossary:
+    steps:
+      - Load the complete glossary.
+      - Check schema, references, scope declarations and rule conflicts.
+      - Report actionable diagnostics and set the exit status.
+    embeddings: Overkill. Validation is rule-based and works offline.
+    feasibility: Define schema and cross-reference checks. Validate all entries regardless of active project or topic.
+
+  advise-batch:
+    steps:
+      - Parse and validate the JSON array before producing output.
+      - Load the glossary and project scope once.
+      - Run exact advice for each phrase and emit results in input order.
+    embeddings: Overkill for exact advice. Batching reduces repeated loading without changing the matching algorithm.
+    feasibility: Preserve input order and duplicates. If any item fails report the first failing index on stderr and emit no batch output.
+
+  resolve-topic:
+    steps:
+      - Filter candidates by active project and the requested topic.
+      - Resolve the phrase using the scoped alias index.
+      - Consider semantic lookup for a no-match result only within that filtered candidate set.
+    embeddings: Optional for missing aliases. Explicit topic tags already resolve the shared runner alias in the example.
+    feasibility: Filter before any ranking and preserve the difference between ambiguity and no match.
+
+  explain-topic:
+    steps:
+      - Select concepts visible to the active project and matching the requested topic.
+      - Look up the stable concept ID and render its definition.
+    embeddings: Overkill. Topic filtering and ID lookup are sufficient.
+    feasibility: A missing or mismatched topic produces no visible match.
+
+embedding_trial:
+  first_candidate: Compare lexical and Ollama-assisted search. Then evaluate whether resolve benefits from a no-match semantic fallback.
+  index: >-
+    Prepare vectors for glossary terms and expressions on the first semantic request that needs them.
+    Reuse valid cached vectors on future invocations. Refresh vectors for changed embedding inputs,
+    remove deleted entries from lookup, and rebuild when the model or preprocessing identity changes.
+  inputs: Use labelled engineering terms and paraphrases plus ambiguous aliases and out-of-scope distractors.
+  checks:
+    - Measure top-k retrieval quality, cold and warm latency, and indexing cost against the lexical baseline.
+    - Verify that exact results retain precedence and restricted entries never appear in suggestions.
+    - Verify that repeated lookups reuse cached glossary vectors and that a changed glossary entry or model cannot return a stale match.
+    - Verify that lexical search and exact resolution remain usable when Ollama is unavailable.
+  open: Decide how users enable semantic lookup and how commands expose uncertain matches or backend failures.

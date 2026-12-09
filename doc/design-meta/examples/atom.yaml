@@ -1,0 +1,19 @@
+atoms:
+  get:
+    kind: verb
+    meaning: "read already-available value"
+  fetch:
+    kind: verb
+    meaning: "retrieve from external or asynchronous source"
+  user:
+    kind: noun
+    meaning: "person using the product"
+  active:
+    kind: adjective
+    meaning: "currently enabled or in active state"
+  current:
+    kind: adjective
+    meaning: "associated with the active session or context"
+  name:
+    kind: noun
+    meaning: "human-readable label for an entity"

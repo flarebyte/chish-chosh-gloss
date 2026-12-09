@@ -1,0 +1,9 @@
+# Metadata fragment for existing vocabulary entries.
+atoms:
+  runner:
+    topics: [tooling, automation]
+concepts:
+  task_runner:
+    topics: [tooling, automation]
+  job_runner:
+    topics: [product]

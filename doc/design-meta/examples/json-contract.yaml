@@ -1,0 +1,35 @@
+first_milestone:
+  advice:
+    command: gh gloss advise --json
+    output: One JSON object with preferred, alternatives and notes.
+    preferred: The rendered name selected for the requested target.
+    alternatives: Ordered, distinct rendered names eligible for the same target and project.
+    notes: Authored rationale or explanations derived from glossary rules.
+    examples:
+      get current user: getCurrentUser for ts:function
+      fetch user: fetchUser for ts:function
+    identity: These response fields contain rendered names and explanatory text. The concept lookup commands use stable concept IDs.
+    empty_arrays: Always include alternatives and notes, even when empty.
+  batch_advice:
+    command: gh gloss advise-batch --json
+    input: One JSON array of phrases on stdin.
+    output: One array of advice objects in the same order and length as the input.
+    duplicates: Preserve duplicate inputs and their positions.
+    consistency: Each successful item equals standalone advice for the same input and glossary.
+    empty_batch: Return an empty array and exit zero after loading a valid glossary.
+    failure: If any item fails, return no results and identify the first failing item's zero-based input index on stderr.
+  errors:
+    stdout: Empty on failure. Success output is a single JSON document followed by a newline.
+    stderr: Human-readable diagnostics. Structured error output is deferred.
+    exit_codes:
+      0: Success.
+      1: Glossary or lookup failure, including an unresolvable batch item.
+      2: Invalid invocation or malformed batch input, including a non-string array item.
+
+later_semantic_trial:
+  proposed_command: gh gloss search --semantic --json
+  output: Ranked expression matches for the original input phrase.
+  identity: Each result identifies the stable expression ID. Rendered names belong to advice and depend on its target.
+  similarity: Higher means closer under the selected model and similarity metric. It is neither a probability nor a calibrated confidence measure.
+  scope: Only eligible expressions appear in results. Exact advice and alias lookup return no similarity or confidence field.
+  ranking_and_failures: See semantic-search-contract.yaml for model identity, provisional thresholds, tie rules and failure behavior.

@@ -1,0 +1,40 @@
+targets:
+  - id: "ts:function"
+    context: ts
+    surface: function
+    renderer: lowerCamelCase
+    example: getCurrentUser
+  - id: "api:route"
+    context: api
+    surface: route
+    renderer: lowercase words joined by hyphens
+    example: get-current-user
+  - id: "sql:column"
+    context: sql
+    surface: column
+    renderer: lowercase words joined by underscores
+    example: get_current_user
+
+shared_example:
+  expression_id: get_current_user
+  ordered_parts: [get, current, user]
+
+rules:
+  - Accept only the listed context and surface pairs. Compare both identifiers exactly.
+  - Store complete target IDs in an expression's allowed_surfaces list.
+  - Expand compounds into their ordered atom parts. Preserve the order and meaning of the selected expression.
+  - Use atom IDs as rendering words. Split at underscores and lower-to-upper boundaries, so byId contributes by and id.
+  - Lowercase the words. For lowerCamelCase capitalize the first letter of each word after the first and join without a separator.
+  - Render a route as a single segment. Render a SQL column as an unquoted name.
+
+commands:
+  advise_and_batch: Combine --context and --surface into one target and apply the same renderer in every output format.
+  generate:
+    - Parse --surfaces as a comma-separated list of distinct target IDs and preserve caller order.
+    - Select one expression eligible for every requested target before emitting any variant.
+    - Return all variants together. If the expression cannot serve every target, report the failing target and leave stdout empty.
+
+failure_codes:
+  invalid_usage: Exit 2 for unknown pairs, malformed target lists or repeated targets.
+  ineligible_expression: Exit 1 for a known target excluded by the expression or by project scope.
+  invalid_glossary: Exit 1 if allowed_surfaces names an unsupported pair.

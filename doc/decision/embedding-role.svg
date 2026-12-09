@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 362" role="img" aria-labelledby="title description">
+  <title id="title">Local embeddings on Apple Silicon</title>
+  <desc id="description">Start with Ollama for easier integration and model swaps. A direct GGUF runtime gives Gloss more control and more packaging work. Overall qualitative Seer scores are 0.81 and 0.19, shown by circle area. Performance still needs benchmarking.</desc>
+  <style>
+    text { font-family: system-ui, sans-serif; fill: #182740; }
+    .title { font-size: 30px; font-weight: 700; }
+    .heading { font-size: 23px; font-weight: 700; }
+    .body { font-size: 17px; }
+    .note { font-size: 16px; fill: #405578; }
+  </style>
+  <rect width="760" height="362" rx="22" fill="#f3f6fc"/>
+  <text x="32" y="52" class="title">Local embeddings on Apple Silicon</text>
+
+  <path d="M380 78v20m0 0H205v23m175-23h175v23" fill="none" stroke="#a4b3cb" stroke-width="2"/>
+  <circle cx="380" cy="97" r="5" fill="#64799a"/>
+
+  <rect x="32" y="121" width="346" height="125" rx="15" fill="#e0f2e9"/>
+  <rect x="394" y="121" width="334" height="125" rx="15" fill="#fff"/>
+  <text x="52" y="157" class="heading">Start with Ollama</text>
+  <text x="52" y="189" class="body">Reuse the local service when available</text>
+  <text x="52" y="218" class="body">Simpler integration and model swaps</text>
+  <text x="414" y="157" class="heading">Direct GGUF runtime</text>
+  <text x="414" y="189" class="body">More control over models and runtime</text>
+  <text x="414" y="218" class="body">Gloss owns packaging and compatibility</text>
+
+  <circle cx="58" cy="281" r="21.54" fill="#3b977b"/>
+  <text x="92" y="287" class="body">0.81 overall</text>
+  <circle cx="420" cy="281" r="10.58" fill="#64799a"/>
+  <text x="454" y="287" class="body">0.19 overall</text>
+  <text x="380" y="337" class="note" text-anchor="middle">Qualitative Seer scores · Performance still needs benchmarking</text>
+</svg>
