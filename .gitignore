@@ -33,4 +33,5 @@ go.work.sum
 /.gh-corkboard/
 /gh-chish-chosh-gloss
 /build/
+/temp/
 __pycache__/

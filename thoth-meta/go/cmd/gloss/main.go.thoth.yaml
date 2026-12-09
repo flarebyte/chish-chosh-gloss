@@ -1,0 +1,12 @@
+locator: cmd/gloss/main.go
+meta:
+  function_list:
+    - main
+    - printHelp
+    - run
+  import_files_list:
+    - fmt
+    - github.com/flarebyte/gh-chish-chosh-gloss
+    - io
+    - os
+  language: go
