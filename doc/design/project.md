@@ -198,42 +198,113 @@ atoms:
 #### Draft CLI commands
 
 ```bash
+# Illustrative successful outputs assume a glossary with the matching entries.
+
 # Ask for naming advice in a specific context and surface (human-friendly concise output)
 gloss advise "get current user" --context ts --surface function --format concise
+# Expected stdout: getCurrentUser
 
 # Ask for naming advice with detailed explanation
 gloss advise "get current user" --context ts --surface function --format explicit
+# See Expected output examples → Explicit advice.
 
 # Get structured JSON output (ideal for AI agents)
 gloss advise "get current user" --context ts --surface function --json
+# See Expected output examples → JSON advice.
 
 # Generate naming variants across multiple surfaces automatically
 gloss generate "get current user" --surfaces ts:function,api:route,sql:column
+# See Expected output examples → Multi-surface generation.
 
 # Resolve a phrase or synonym to a known concept
 gloss resolve "authenticated user"
+# Expected match: current_user
 
 # Explain a concept, including preferred expressions and rationale
 gloss explain current_user
+# See Expected output examples → Concept explanation.
 
 # List all glossary entries in the project
 gloss list
+# See Expected output examples → Glossary listing.
 
 # Search for related terms and concepts
 gloss search user
+# Expected matches include: current_user, get_user, fetch_user
 
 # Show deprecated or discouraged terms
 gloss list --deprecated
+# Expected stdout: no deprecated entries in this example glossary.
 
 # Validate glossary configuration for errors or conflicts
 gloss validate
+# Expected exit status: 0 for a valid glossary. Success text is open.
 
 # Batch advice (useful for scripts or AI pipelines)
 echo '["get user","fetch user","user name"]' | gloss advise-batch --context ts --surface function --json
+# See Expected output examples → Batch advice.
 
 # Resolve a shared alias in a topic and explain the resulting concept.
 gloss resolve "runner" --topic tooling
+# Expected match: task_runner
 gloss explain task_runner --topic tooling
+# Expected definition: Tool that runs a project task.
+```
+
+#### Expected output examples
+
+Short expected results appear in the command comments above. These longer examples illustrate proposed output for a glossary with matching entries. Exact formatting, wire fields and diagnostics are open.
+
+[Explicit advice](#explicit-advice) · [JSON advice](#json-advice) · [Multi-surface generation](#multi-surface-generation) · [Concept explanation](#concept-explanation) · [Glossary listing](#glossary-listing) · [Batch advice](#batch-advice)
+
+##### Explicit advice
+
+```text
+getCurrentUser
+Use get for an already-available user. Use fetchCurrentUser when retrieval can trigger remote I/O.
+```
+
+##### JSON advice
+
+```json
+{
+  "preferred": "getCurrentUser",
+  "alternatives": ["fetchCurrentUser"],
+  "notes": ["Use get for an already-available user."]
+}
+```
+
+##### Multi-surface generation
+
+```text
+ts:function  getCurrentUser
+api:route    get-current-user
+sql:column   get_current_user
+```
+
+##### Concept explanation
+
+```text
+current_user
+The user associated with the active session.
+Preferred function name for reading an available value: getCurrentUser
+```
+
+##### Glossary listing
+
+```text
+Concepts: current_user, job_runner, task_runner
+Expressions: fetch_user, get_current_user, get_user, user_name
+```
+
+##### Batch advice
+
+```json
+[
+  {"preferred": "getUser", "alternatives": [], "notes": []},
+  {"preferred": "fetchUser", "alternatives": [], "notes": []},
+  {"preferred": "userName", "alternatives": [], "notes": []}
+]
 ```
 
 #### Draft compounds
@@ -361,6 +432,20 @@ export const rankedMatch: RankedMatchSketch = {
 
 export type BatchAdviceInputSketch = string[];
 export const batchInput: BatchAdviceInputSketch = ["get user", "fetch user", "user name"];
+
+
+export const currentUserAdvice: AdviceSketch = {
+  preferred: "getCurrentUser",
+  alternatives: ["fetchCurrentUser"],
+  notes: ["Use get for an already-available user."],
+};
+
+export type BatchAdviceOutputSketch = AdviceSketch[];
+export const batchAdvice: BatchAdviceOutputSketch = [
+  { preferred: "getUser", alternatives: [], notes: [] },
+  { preferred: "fetchUser", alternatives: [], notes: [] },
+  { preferred: "userName", alternatives: [], notes: [] },
+];
 ```
 
 #### Project scope fields on draft glossary entries

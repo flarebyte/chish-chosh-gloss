@@ -10,7 +10,7 @@ reports: [{
 	sections: [
 		#Section & {title: "Overview and milestones", _entries: ["project", "milestones", "open-decisions"]},
 		#Section & {title: "Requirements", _entries: ["usecases", "constraints", "acceptance", "glossary-concepts"]},
-		#Section & {title: "Usage and draft contracts", _entries: ["grammar", "atoms", "compounds", "expressions", "cli", "first-milestone", "payloads", "project-scope", "topics"]},
+		#Section & {title: "Usage and draft contracts", _entries: ["grammar", "atoms", "compounds", "expressions", "cli", "cli-outputs", "first-milestone", "payloads", "project-scope", "topics"]},
 	]
 }]
 
@@ -26,6 +26,65 @@ notes: [
 	{name: "acceptance", title: "First milestone acceptance criteria", filepath: "examples/acceptance.csv"} & #Table,
 	{name: "atoms", title: "Draft atoms", filepath: "examples/atom.yaml"},
 	{name: "cli", title: "Draft CLI commands", filepath: "examples/cli.sh"},
+	{
+		name:  "cli-outputs"
+		title: "Expected output examples"
+		markdown: """
+			Short expected results appear in the command comments above. These longer examples illustrate proposed output for a glossary with matching entries. Exact formatting, wire fields and diagnostics are open.
+
+			[Explicit advice](#explicit-advice) · [JSON advice](#json-advice) · [Multi-surface generation](#multi-surface-generation) · [Concept explanation](#concept-explanation) · [Glossary listing](#glossary-listing) · [Batch advice](#batch-advice)
+
+			##### Explicit advice
+
+			```text
+			getCurrentUser
+			Use get for an already-available user. Use fetchCurrentUser when retrieval can trigger remote I/O.
+			```
+
+			##### JSON advice
+
+			```json
+			{
+			  "preferred": "getCurrentUser",
+			  "alternatives": ["fetchCurrentUser"],
+			  "notes": ["Use get for an already-available user."]
+			}
+			```
+
+			##### Multi-surface generation
+
+			```text
+			ts:function  getCurrentUser
+			api:route    get-current-user
+			sql:column   get_current_user
+			```
+
+			##### Concept explanation
+
+			```text
+			current_user
+			The user associated with the active session.
+			Preferred function name for reading an available value: getCurrentUser
+			```
+
+			##### Glossary listing
+
+			```text
+			Concepts: current_user, job_runner, task_runner
+			Expressions: fetch_user, get_current_user, get_user, user_name
+			```
+
+			##### Batch advice
+
+			```json
+			[
+			  {"preferred": "getUser", "alternatives": [], "notes": []},
+			  {"preferred": "fetchUser", "alternatives": [], "notes": []},
+			  {"preferred": "userName", "alternatives": [], "notes": []}
+			]
+			```
+			"""
+	},
 	{name: "compounds", title: "Draft compounds", filepath: "examples/compound.yaml"},
 	{name: "constraints", title: "Constraints", filepath: "examples/constraints.csv"} & #Table,
 	{name: "expressions", title: "Draft expressions", filepath: "examples/expressions.yaml"},

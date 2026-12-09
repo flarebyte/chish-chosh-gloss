@@ -30,3 +30,17 @@ export const rankedMatch: RankedMatchSketch = {
 
 export type BatchAdviceInputSketch = string[];
 export const batchInput: BatchAdviceInputSketch = ["get user", "fetch user", "user name"];
+
+
+export const currentUserAdvice: AdviceSketch = {
+  preferred: "getCurrentUser",
+  alternatives: ["fetchCurrentUser"],
+  notes: ["Use get for an already-available user."],
+};
+
+export type BatchAdviceOutputSketch = AdviceSketch[];
+export const batchAdvice: BatchAdviceOutputSketch = [
+  { preferred: "getUser", alternatives: [], notes: [] },
+  { preferred: "fetchUser", alternatives: [], notes: [] },
+  { preferred: "userName", alternatives: [], notes: [] },
+];
