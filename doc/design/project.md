@@ -35,10 +35,6 @@ later_milestones: >-
 ```yaml
 open_decisions:
   - >-
-    Assign the JSON sketches to commands and decide field semantics, including concept or
-    expression IDs versus rendered names, confidence, errors and batch ordering. The existing
-    advice sketch prefers fetchUser and is separate from the CLI sketch for get current user.
-  - >-
     Select the embedding model, similarity thresholds, tie-breaking, cache invalidation and
     behavior when Ollama is unavailable for a semantic request.
 ```
@@ -152,6 +148,9 @@ topics:
 | Run gh gloss search runner --topic tooling | glossary.topics | Exit 2 with an invalid usage diagnostic | topic-unsupported | A valid glossary is available |
 | Generate variants in the order ts:function then api:route then sql:column | naming | Return getCurrentUser then get-current-user then get_current_user using the same expression | render-all-targets | The fixture allows get_current_user on all three targets |
 | Request ts:function twice with --surfaces | cli | Exit 2 with a duplicate target diagnostic and empty stdout | render-duplicate-target | The fixture allows get_current_user for ts:function |
+| Pipe a batch containing get user then fetch user then get user into gh gloss advise-batch --context ts --surface function --json | cli | Exit zero and return getUser then fetchUser then getUser in an array of three advice objects | batch-order | The fixture defines get user and fetch user |
+| Pipe get user followed by get widget into gh gloss advise-batch --context ts --surface function --json | cli | Exit 1 and report failing index 1 on stderr with empty stdout | batch-item-failure | The fixture defines get user but has no widget atom |
+| Pipe an empty JSON array into gh gloss advise-batch --context ts --surface function --json | cli | Exit zero and output an empty JSON array | batch-empty | A valid glossary is selected |
 
 #### CLI pseudocode and embedding feasibility
 
@@ -183,7 +182,7 @@ flows:
       - Run exact advice.
       - Serialize the recommendation and eligible alternatives as one JSON document.
     embeddings: Overkill. Changing the output format does not change how advice is selected.
-    feasibility: Settle the wire schema and failure representation.
+    feasibility: Emit the advice result shape on success and keep stdout empty on failure.
 
   generate-surfaces:
     steps:
@@ -244,7 +243,7 @@ flows:
       - Load the glossary and project scope once.
       - Run exact advice for each phrase and emit results in input order.
     embeddings: Overkill for exact advice. Batching reduces repeated loading without changing the matching algorithm.
-    feasibility: Define limits and the response to a valid batch containing an unresolvable item.
+    feasibility: Preserve input order and duplicates. If any item fails report the first failing index on stderr and emit no batch output.
 
   resolve-topic:
     steps:
@@ -285,7 +284,7 @@ embedding_trial:
 | naming | Return getCurrentUser and explain the difference between available data and remote retrieval. | advise-explicit | gh gloss advise "get current user" --context ts --surface function --format explicit | normal | The glossary distinguishes get from fetch and both expressions are visible. |
 | naming | Explain the visible recommendation and omit the restricted alternative. | advise-explicit-edge | gh gloss advise "get current user" --context ts --surface function --format explicit | edge | With the normal setup unless specified: Run the same invocation from a project where the alternative is restricted. |
 | cli | Exit zero and emit one parseable JSON document containing the preferred name. | advise-json | gh gloss advise "get current user" --context ts --surface function --json | normal | The fixture defines a single eligible preferred expression. |
-| cli | Exit nonzero and emit no successful recommendation. The JSON error representation is open. | advise-json-edge | gh gloss advise "get current user" --context ts --surface function --json | edge | With the normal setup unless specified: Replace the phrase with one containing an undefined atom and disable semantic lookup. |
+| cli | Exit 1 with a diagnostic on stderr and empty stdout. | advise-json-edge | gh gloss advise "get current user" --context ts --surface function --json | edge | With the normal setup unless specified: Replace the phrase with one containing an undefined atom and disable semantic lookup. |
 | naming | Return a variant for each requested surface with the correct rendering. | generate-surfaces | gh gloss generate "get current user" --surfaces ts:function,api:route,sql:column | normal | The fixture allows the same expression on all requested surfaces. |
 | naming | Exit 1 and identify the barred target on stderr. Leave stdout empty for the entire request. | generate-surfaces-edge | gh gloss generate "get current user" --surfaces ts:function,api:route,sql:column | edge | With the normal setup unless specified: Use a fixture where the expression is barred from one requested surface. |
 | glossary | Return the stable ID current_user. | resolve-alias | gh gloss resolve "authenticated user" | normal | Authenticated user is a declared alias of current_user. |
@@ -301,7 +300,7 @@ embedding_trial:
 | glossary | Exit zero. | validate-glossary | gh gloss validate | normal | The complete local fixture is valid and Ollama is unavailable. |
 | glossary | Exit nonzero and identify the expression and missing atom on stderr. | validate-glossary-edge | gh gloss validate | edge | With the normal setup unless specified: From an unrelated project validate a fixture with an out-of-scope expression referencing a missing atom. |
 | cli | Exit zero and emit one parseable JSON result for each input in input order. | advise-batch | echo '["get user","fetch user","user name"]' \| gh gloss advise-batch --context ts --surface function --json | normal | All three input phrases have eligible function expressions. |
-| cli | Exit nonzero with an input diagnostic and emit no successful batch output. | advise-batch-edge | echo '["get user","fetch user","user name"]' \| gh gloss advise-batch --context ts --surface function --json | edge | With the normal setup unless specified: Pipe malformed JSON into the same advise-batch command. |
+| cli | Exit 2 with an input diagnostic on stderr and empty stdout. | advise-batch-edge | echo '["get user","fetch user","user name"]' \| gh gloss advise-batch --context ts --surface function --json | edge | With the normal setup unless specified: Pipe malformed JSON into the same advise-batch command. |
 | glossary.topics | Return task_runner for tooling. | resolve-topic | gh gloss resolve "runner" --topic tooling | normal | Visible tooling and product concepts share the alias runner. |
 | glossary.topics | Return no visible tooling match and omit both concepts from alternatives. | resolve-topic-edge | gh gloss resolve "runner" --topic tooling | edge | With the normal setup unless specified: Run from a project where the tooling concept is restricted but the product concept remains visible. |
 | glossary.topics | Show its definition. | explain-topic | gh gloss explain task_runner --topic tooling | normal | The visible task_runner concept is tagged tooling. |
@@ -421,6 +420,46 @@ diagnostics:
 deferred:
   - Multiple glossary sources and merge precedence.
   - Parent-directory discovery and project-root detection.
+```
+
+#### JSON output contract
+
+```yaml
+first_milestone:
+  advice:
+    command: gh gloss advise --json
+    output: One JSON object with preferred, alternatives and notes.
+    preferred: The rendered name selected for the requested target.
+    alternatives: Ordered, distinct rendered names eligible for the same target and project.
+    notes: Authored rationale or explanations derived from glossary rules.
+    examples:
+      get current user: getCurrentUser for ts:function
+      fetch user: fetchUser for ts:function
+    identity: These response fields contain rendered names and explanatory text. The concept lookup commands use stable concept IDs.
+    empty_arrays: Always include alternatives and notes, even when empty.
+  batch_advice:
+    command: gh gloss advise-batch --json
+    input: One JSON array of phrases on stdin.
+    output: One array of advice objects in the same order and length as the input.
+    duplicates: Preserve duplicate inputs and their positions.
+    consistency: Each successful item equals standalone advice for the same input and glossary.
+    empty_batch: Return an empty array and exit zero after loading a valid glossary.
+    failure: If any item fails, return no results and identify the first failing item's zero-based input index on stderr.
+  errors:
+    stdout: Empty on failure. Success output is a single JSON document followed by a newline.
+    stderr: Human-readable diagnostics. Structured error output is deferred.
+    exit_codes:
+      0: Success.
+      1: Glossary or lookup failure, including an unresolvable batch item.
+      2: Invalid invocation or malformed batch input, including a non-string array item.
+
+later_semantic_trial:
+  proposed_command: gh gloss search --semantic --json
+  output: Ranked expression matches for the original input phrase.
+  identity: Each result identifies the stable expression ID. Rendered names belong to advice and depend on its target.
+  similarity: Higher means closer under the selected model and similarity metric. It is neither a probability nor a calibrated confidence measure.
+  scope: Only eligible expressions appear in results. Exact advice and alias lookup return no similarity or confidence field.
+  open: Select the model, metric, thresholds and tie rules before making this a supported CLI contract.
 ```
 
 #### Context and surface rendering
@@ -572,7 +611,7 @@ gh gloss explain task_runner --topic tooling
 
 #### Expected output examples
 
-Short expected results appear in the command comments above. These longer examples illustrate proposed output for a glossary with matching entries. Exact formatting, wire fields and diagnostics are open.
+Short expected results appear in the command comments above. These longer examples illustrate proposed output for a glossary with matching entries. The JSON examples follow the JSON output contract. Text formatting remains illustrative.
 
 [Explicit advice](#explicit-advice) · [JSON advice](#json-advice) · [Multi-surface generation](#multi-surface-generation) · [Concept explanation](#concept-explanation) · [Glossary counts](#glossary-counts) · [Batch advice](#batch-advice)
 
@@ -588,7 +627,7 @@ Use get for an already-available user. Use fetchCurrentUser when retrieval can t
 ```json
 {
   "preferred": "getCurrentUser",
-  "alternatives": ["fetchCurrentUser"],
+  "alternatives": [],
   "notes": ["Use get for an already-available user."]
 }
 ```
@@ -625,7 +664,7 @@ Deprecated entries: 0
 ```json
 [
   {"preferred": "getUser", "alternatives": [], "notes": []},
-  {"preferred": "fetchUser", "alternatives": [], "notes": []},
+  {"preferred": "fetchUser", "alternatives": ["getUser"], "notes": ["'fetch' is preferred when retrieval may trigger IO or remote access.", "'get' is reserved for local or already-available data."]},
   {"preferred": "userName", "alternatives": [], "notes": []}
 ]
 ```
@@ -678,6 +717,12 @@ expressions:
     parts: [get, current, user]
     meaning: "read the user associated with the active session"
     allowed_surfaces: ["ts:function", "api:route", "sql:column"]
+
+  user_name:
+    pattern: [noun, noun]
+    parts: [user, name]
+    meaning: "human-readable name for a user"
+    allowed_surfaces: ["ts:function"]
 ```
 
 #### Draft grammar
@@ -726,17 +771,17 @@ resolution_flow: [input, tokenize, match pattern, validate, rank, render]
 core_idea: A small set of word types, fixed patterns and automatic formatting keep naming consistent.
 ```
 
-#### Draft JSON payloads
+#### Typed JSON payload examples
 
 ```ts
-// Wire sketches from the existing examples. Command association and fields are open.
-export type AdviceSketch = {
+export type AdviceResult = {
   preferred: string;
   alternatives: string[];
   notes: string[];
 };
 
-export const advice: AdviceSketch = {
+// gh gloss advise "fetch user" --context ts --surface function --json
+export const fetchUserAdvice: AdviceResult = {
   preferred: "fetchUser",
   alternatives: ["getUser"],
   notes: [
@@ -745,36 +790,40 @@ export const advice: AdviceSketch = {
   ],
 };
 
-export type RankedMatchSketch = {
-  input: string;
-  match: string;
-  confidence: number;
-  alternatives: string[];
-};
-
-export const rankedMatch: RankedMatchSketch = {
-  input: "receive current user",
-  match: "get_current_user",
-  confidence: 0.92,
-  alternatives: ["fetch_current_user"],
-};
-
-export type BatchAdviceInputSketch = string[];
-export const batchInput: BatchAdviceInputSketch = ["get user", "fetch user", "user name"];
-
-
-export const currentUserAdvice: AdviceSketch = {
+// gh gloss advise "get current user" --context ts --surface function --json
+export const currentUserAdvice: AdviceResult = {
   preferred: "getCurrentUser",
-  alternatives: ["fetchCurrentUser"],
+  alternatives: [],
   notes: ["Use get for an already-available user."],
 };
 
-export type BatchAdviceOutputSketch = AdviceSketch[];
-export const batchAdvice: BatchAdviceOutputSketch = [
+export type BatchAdviceInput = string[];
+export type BatchAdviceResult = AdviceResult[];
+
+// gh gloss advise-batch --context ts --surface function --json
+export const batchInput: BatchAdviceInput = ["get user", "fetch user", "user name"];
+export const batchAdvice: BatchAdviceResult = [
   { preferred: "getUser", alternatives: [], notes: [] },
-  { preferred: "fetchUser", alternatives: [], notes: [] },
+  fetchUserAdvice,
   { preferred: "userName", alternatives: [], notes: [] },
 ];
+
+export const emptyBatchInput: BatchAdviceInput = [];
+export const emptyBatchResult: BatchAdviceResult = [];
+
+// Proposed follow-up: gh gloss search "receive current user" --semantic --json
+export type SemanticSearchSketch = {
+  input: string;
+  matches: { expression_id: string; similarity: number }[];
+};
+
+export const semanticSearch: SemanticSearchSketch = {
+  input: "receive current user",
+  matches: [
+    { expression_id: "get_current_user", similarity: 0.92 },
+    { expression_id: "fetch_current_user", similarity: 0.81 },
+  ],
+};
 ```
 
 #### Project scope fields on draft glossary entries

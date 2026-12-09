@@ -1,11 +1,11 @@
-// Wire sketches from the existing examples. Command association and fields are open.
-export type AdviceSketch = {
+export type AdviceResult = {
   preferred: string;
   alternatives: string[];
   notes: string[];
 };
 
-export const advice: AdviceSketch = {
+// gh gloss advise "fetch user" --context ts --surface function --json
+export const fetchUserAdvice: AdviceResult = {
   preferred: "fetchUser",
   alternatives: ["getUser"],
   notes: [
@@ -14,33 +14,37 @@ export const advice: AdviceSketch = {
   ],
 };
 
-export type RankedMatchSketch = {
-  input: string;
-  match: string;
-  confidence: number;
-  alternatives: string[];
-};
-
-export const rankedMatch: RankedMatchSketch = {
-  input: "receive current user",
-  match: "get_current_user",
-  confidence: 0.92,
-  alternatives: ["fetch_current_user"],
-};
-
-export type BatchAdviceInputSketch = string[];
-export const batchInput: BatchAdviceInputSketch = ["get user", "fetch user", "user name"];
-
-
-export const currentUserAdvice: AdviceSketch = {
+// gh gloss advise "get current user" --context ts --surface function --json
+export const currentUserAdvice: AdviceResult = {
   preferred: "getCurrentUser",
-  alternatives: ["fetchCurrentUser"],
+  alternatives: [],
   notes: ["Use get for an already-available user."],
 };
 
-export type BatchAdviceOutputSketch = AdviceSketch[];
-export const batchAdvice: BatchAdviceOutputSketch = [
+export type BatchAdviceInput = string[];
+export type BatchAdviceResult = AdviceResult[];
+
+// gh gloss advise-batch --context ts --surface function --json
+export const batchInput: BatchAdviceInput = ["get user", "fetch user", "user name"];
+export const batchAdvice: BatchAdviceResult = [
   { preferred: "getUser", alternatives: [], notes: [] },
-  { preferred: "fetchUser", alternatives: [], notes: [] },
+  fetchUserAdvice,
   { preferred: "userName", alternatives: [], notes: [] },
 ];
+
+export const emptyBatchInput: BatchAdviceInput = [];
+export const emptyBatchResult: BatchAdviceResult = [];
+
+// Proposed follow-up: gh gloss search "receive current user" --semantic --json
+export type SemanticSearchSketch = {
+  input: string;
+  matches: { expression_id: string; similarity: number }[];
+};
+
+export const semanticSearch: SemanticSearchSketch = {
+  input: "receive current user",
+  matches: [
+    { expression_id: "get_current_user", similarity: 0.92 },
+    { expression_id: "fetch_current_user", similarity: 0.81 },
+  ],
+};

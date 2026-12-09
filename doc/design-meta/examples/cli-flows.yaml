@@ -25,7 +25,7 @@ flows:
       - Run exact advice.
       - Serialize the recommendation and eligible alternatives as one JSON document.
     embeddings: Overkill. Changing the output format does not change how advice is selected.
-    feasibility: Settle the wire schema and failure representation.
+    feasibility: Emit the advice result shape on success and keep stdout empty on failure.
 
   generate-surfaces:
     steps:
@@ -86,7 +86,7 @@ flows:
       - Load the glossary and project scope once.
       - Run exact advice for each phrase and emit results in input order.
     embeddings: Overkill for exact advice. Batching reduces repeated loading without changing the matching algorithm.
-    feasibility: Define limits and the response to a valid batch containing an unresolvable item.
+    feasibility: Preserve input order and duplicates. If any item fails report the first failing index on stderr and emit no batch output.
 
   resolve-topic:
     steps:

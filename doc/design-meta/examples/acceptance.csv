@@ -33,3 +33,6 @@ topic-repeated,The glossary has visible entries tagged tooling and automation,Ru
 topic-unsupported,A valid glossary is available,Run gh gloss search runner --topic tooling,Exit 2 with an invalid usage diagnostic,glossary.topics
 render-all-targets,The fixture allows get_current_user on all three targets,Generate variants in the order ts:function then api:route then sql:column,Return getCurrentUser then get-current-user then get_current_user using the same expression,naming
 render-duplicate-target,The fixture allows get_current_user for ts:function,Request ts:function twice with --surfaces,Exit 2 with a duplicate target diagnostic and empty stdout,cli
+batch-order,The fixture defines get user and fetch user,Pipe a batch containing get user then fetch user then get user into gh gloss advise-batch --context ts --surface function --json,Exit zero and return getUser then fetchUser then getUser in an array of three advice objects,cli
+batch-item-failure,The fixture defines get user but has no widget atom,Pipe get user followed by get widget into gh gloss advise-batch --context ts --surface function --json,Exit 1 and report failing index 1 on stderr with empty stdout,cli
+batch-empty,A valid glossary is selected,Pipe an empty JSON array into gh gloss advise-batch --context ts --surface function --json,Exit zero and output an empty JSON array,cli

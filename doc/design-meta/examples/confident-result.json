@@ -1,6 +1,0 @@
-{
-  "input": "receive current user",
-  "match": "get_current_user",
-  "confidence": 0.92,
-  "alternatives": ["fetch_current_user"]
-}

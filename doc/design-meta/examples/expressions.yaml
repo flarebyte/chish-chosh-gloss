@@ -16,3 +16,9 @@ expressions:
     parts: [get, current, user]
     meaning: "read the user associated with the active session"
     allowed_surfaces: ["ts:function", "api:route", "sql:column"]
+
+  user_name:
+    pattern: [noun, noun]
+    parts: [user, name]
+    meaning: "human-readable name for a user"
+    allowed_surfaces: ["ts:function"]

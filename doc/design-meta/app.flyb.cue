@@ -9,7 +9,7 @@ reports: [{
 	filepath: "../design/project.md"
 	sections: [
 		#Section & {title: "Overview and milestones", _entries: ["project", "milestones", "open-decisions"]},
-		#Section & {title: "Requirements", _entries: ["usecases", "cli-usecases", "cli-flows", "constraints", "glossary-contract", "concept-contract", "rendering-contract", "acceptance", "glossary-concepts"]},
+		#Section & {title: "Requirements", _entries: ["usecases", "cli-usecases", "cli-flows", "constraints", "glossary-contract", "concept-contract", "rendering-contract", "json-contract", "acceptance", "glossary-concepts"]},
 		#Section & {title: "Usage and draft contracts", _entries: ["grammar", "atoms", "compounds", "expressions", "concept-example", "cli", "cli-outputs", "payloads", "project-scope", "topics"]},
 	]
 }]
@@ -32,7 +32,7 @@ notes: [
 		name:  "cli-outputs"
 		title: "Expected output examples"
 		markdown: """
-			Short expected results appear in the command comments above. These longer examples illustrate proposed output for a glossary with matching entries. Exact formatting, wire fields and diagnostics are open.
+			Short expected results appear in the command comments above. These longer examples illustrate proposed output for a glossary with matching entries. The JSON examples follow the JSON output contract. Text formatting remains illustrative.
 
 			[Explicit advice](#explicit-advice) · [JSON advice](#json-advice) · [Multi-surface generation](#multi-surface-generation) · [Concept explanation](#concept-explanation) · [Glossary counts](#glossary-counts) · [Batch advice](#batch-advice)
 
@@ -48,7 +48,7 @@ notes: [
 			```json
 			{
 			  "preferred": "getCurrentUser",
-			  "alternatives": ["fetchCurrentUser"],
+			  "alternatives": [],
 			  "notes": ["Use get for an already-available user."]
 			}
 			```
@@ -85,7 +85,7 @@ notes: [
 			```json
 			[
 			  {"preferred": "getUser", "alternatives": [], "notes": []},
-			  {"preferred": "fetchUser", "alternatives": [], "notes": []},
+			  {"preferred": "fetchUser", "alternatives": ["getUser"], "notes": ["'fetch' is preferred when retrieval may trigger IO or remote access.", "'get' is reserved for local or already-available data."]},
 			  {"preferred": "userName", "alternatives": [], "notes": []}
 			]
 			```
@@ -98,8 +98,9 @@ notes: [
 	{name: "expressions", title: "Draft expressions", filepath: "examples/expressions.yaml"},
 	{name: "glossary-concepts", title: "Specification concept registry", filepath: "examples/concepts.csv"} & #Table,
 	{name: "grammar", title: "Draft grammar", filepath: "examples/grammar.yaml"},
+	{name: "json-contract", title: "JSON output contract", filepath: "examples/json-contract.yaml"},
 	{name: "glossary-contract", title: "Glossary loading and validation", filepath: "examples/glossary-contract.yaml"},
-	{name: "payloads", title: "Draft JSON payloads", filepath: "examples/payloads.ts"},
+	{name: "payloads", title: "Typed JSON payload examples", filepath: "examples/payloads.ts"},
 	{name: "project", title: "Glossary behavior and scope", filepath: "examples/project.yaml"},
 	{name: "milestones", title: "Milestones", filepath: "examples/milestones.yaml"},
 	{name: "open-decisions", title: "Open decisions", filepath: "examples/open-decisions.yaml"},
