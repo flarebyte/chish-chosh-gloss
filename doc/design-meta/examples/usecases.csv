@@ -1,7 +1,7 @@
 id,user,behavior,delivery,concept
 advise,Developer,Get a preferred name for a phrase on a specific surface,First milestone,naming
 validate,Glossary maintainer,Detect invalid references and rules before distributing a glossary,First milestone,glossary
-curate,Glossary maintainer,List and search entries and identify deprecated terms,Later,glossary
+curate,Glossary maintainer,Count visible entries and search for terms including deprecated matches,Later,glossary
 resolve,Developer,Resolve a phrase or synonym and explain the concept and preferred expressions,Later,glossary
 generate,Developer,Generate corresponding names for multiple surfaces,Later,naming
 automate,Script or AI agent,Consume structured advice and submit batches,Later,cli

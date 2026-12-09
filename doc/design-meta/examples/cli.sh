@@ -24,17 +24,17 @@ gloss resolve "authenticated user"
 gloss explain current_user
 # See Expected output examples → Concept explanation.
 
-# List all glossary entries in the project
-gloss list
-# See Expected output examples → Glossary listing.
+# Count vocabulary visible in the active project
+gloss stats
+# See Expected output examples → Glossary counts.
 
 # Search for related terms and concepts
 gloss search user
 # Expected matches include: current_user, get_user, fetch_user
 
-# Show deprecated or discouraged terms
-gloss list --deprecated
-# Expected stdout: no deprecated entries in this example glossary.
+# Search for deprecated terms matching a query
+gloss search user --deprecated
+# Expected stdout: no deprecated matches in this example glossary.
 
 # Validate glossary configuration for errors or conflicts
 gloss validate

@@ -19,7 +19,7 @@ first_milestone_scope: >-
   convention is one glossary.yaml in the working directory.
 
 later_milestones: >-
-  Add glossary browsing, deprecation filtering, synonym resolution, concept explanations and
+  Add glossary counts, search with deprecation filtering, synonym resolution, concept explanations and
   topic-filtered lookup. Add multi-surface rendering, explicit advice, machine-readable output
   and batch advice after settling their contracts. Add embedding-assisted lookup after defining
   ranking and failure behavior. Semantic retrieval suggests existing glossary expressions and
@@ -39,7 +39,7 @@ open_decisions:
     project root. The proposed baseline uses the immediate directory basename.
   - >-
     Specify concepts, synonyms and override precedence. Decide whether to add topic filtering to
-    advice and browsing or allow multiple topic filters in one invocation. The draft YAML
+    advice and search or allow multiple topic filters in one invocation. The draft YAML
     fragments are incomplete: name and current need definitions for the examples that use them.
   - >-
     Define context and surface combinations and their renderers. Use one expression when
@@ -81,12 +81,18 @@ project_scope:
     nonblank IDs or the literal flag global: true. Existing entries without either field are
     global. The same vocabulary IDs and definitions are reused across projects.
   - >-
-    Apply the project filter before advice, generation, resolution, explanations, listing,
+    Apply the project filter before advice, generation, resolution, explanations, statistics,
     search and batch results. An expression is eligible only if all of its component atoms are
     visible, including atoms within compounds. A visible concept can offer only eligible
     expressions. Embedding search ranks eligible entries and must never return an out-of-scope
     entry as an alternative. gloss validate checks the whole glossary so a maintainer can catch
     invalid scope declarations and references from any directory.
+
+statistics: >-
+  Gloss stats reports counts for atoms, compounds, expressions and concepts visible in the
+  active project, including global entries. Count each visible entry once, even if it belongs
+  to several projects. The deprecated count is a subset of those entries. Search requires
+  a query and can restrict matches to deprecated entries.
 
 topics:
   - >-
@@ -109,7 +115,7 @@ topics:
 
 ### Specification sources
 
-#### First milestone acceptance criteria
+#### Acceptance criteria
 
 | action | concept | expected | id | setup |
 | --- | --- | --- | --- | --- |
@@ -130,6 +136,7 @@ topics:
 | Run gloss explain task_runner --topic tooling | glossary.topics | Display the definition of task_runner | topic-explain | A tooling concept is visible in the active project |
 | Resolve its alias with --topic tooling | glossary.topics | Report no visible match and omit the restricted concept from alternatives | topic-isolation | A matching tooling concept is restricted to another project |
 | Resolve its alias with and without --topic tooling | glossary.topics | Exclude the untagged concept with the filter and allow it through normal resolution without the filter | topic-optional | A visible concept has no topics |
+| Run gloss stats from two different project directories | glossary.scope | Counts include global and matching entries once per invocation and exclude entries restricted to another project. Output includes deprecated count and omits entry names. | later-stats-scope | Fixture with global and project-specific entries including a deprecated entry |
 
 #### Constraints
 
@@ -165,7 +172,7 @@ topics:
 | --- | --- | --- | --- | --- |
 | Get a preferred name for a phrase on a specific surface | naming | First milestone | advise | Developer |
 | Detect invalid references and rules before distributing a glossary | glossary | First milestone | validate | Glossary maintainer |
-| List and search entries and identify deprecated terms | glossary | Later | curate | Glossary maintainer |
+| Count visible entries and search for terms including deprecated matches | glossary | Later | curate | Glossary maintainer |
 | Resolve a phrase or synonym and explain the concept and preferred expressions | glossary | Later | resolve | Developer |
 | Generate corresponding names for multiple surfaces | naming | Later | generate | Developer |
 | Consume structured advice and submit batches | cli | Later | automate | Script or AI agent |
@@ -224,17 +231,17 @@ gloss resolve "authenticated user"
 gloss explain current_user
 # See Expected output examples → Concept explanation.
 
-# List all glossary entries in the project
-gloss list
-# See Expected output examples → Glossary listing.
+# Count vocabulary visible in the active project
+gloss stats
+# See Expected output examples → Glossary counts.
 
 # Search for related terms and concepts
 gloss search user
 # Expected matches include: current_user, get_user, fetch_user
 
-# Show deprecated or discouraged terms
-gloss list --deprecated
-# Expected stdout: no deprecated entries in this example glossary.
+# Search for deprecated terms matching a query
+gloss search user --deprecated
+# Expected stdout: no deprecated matches in this example glossary.
 
 # Validate glossary configuration for errors or conflicts
 gloss validate
@@ -255,7 +262,7 @@ gloss explain task_runner --topic tooling
 
 Short expected results appear in the command comments above. These longer examples illustrate proposed output for a glossary with matching entries. Exact formatting, wire fields and diagnostics are open.
 
-[Explicit advice](#explicit-advice) · [JSON advice](#json-advice) · [Multi-surface generation](#multi-surface-generation) · [Concept explanation](#concept-explanation) · [Glossary listing](#glossary-listing) · [Batch advice](#batch-advice)
+[Explicit advice](#explicit-advice) · [JSON advice](#json-advice) · [Multi-surface generation](#multi-surface-generation) · [Concept explanation](#concept-explanation) · [Glossary counts](#glossary-counts) · [Batch advice](#batch-advice)
 
 ##### Explicit advice
 
@@ -290,11 +297,15 @@ The user associated with the active session.
 Preferred function name for reading an available value: getCurrentUser
 ```
 
-##### Glossary listing
+##### Glossary counts
 
 ```text
-Concepts: current_user, job_runner, task_runner
-Expressions: fetch_user, get_current_user, get_user, user_name
+Project: chish-chosh-gloss
+Atoms: 8
+Compounds: 1
+Expressions: 4
+Concepts: 3
+Deprecated entries: 0
 ```
 
 ##### Batch advice

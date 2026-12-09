@@ -23,7 +23,7 @@ reports: [{
 #Table: {arguments: ["format-csv=table"], labels: ["csv"], ...}
 
 notes: [
-	{name: "acceptance", title: "First milestone acceptance criteria", filepath: "examples/acceptance.csv"} & #Table,
+	{name: "acceptance", title: "Acceptance criteria", filepath: "examples/acceptance.csv"} & #Table,
 	{name: "atoms", title: "Draft atoms", filepath: "examples/atom.yaml"},
 	{name: "cli", title: "Draft CLI commands", filepath: "examples/cli.sh"},
 	{
@@ -32,7 +32,7 @@ notes: [
 		markdown: """
 			Short expected results appear in the command comments above. These longer examples illustrate proposed output for a glossary with matching entries. Exact formatting, wire fields and diagnostics are open.
 
-			[Explicit advice](#explicit-advice) · [JSON advice](#json-advice) · [Multi-surface generation](#multi-surface-generation) · [Concept explanation](#concept-explanation) · [Glossary listing](#glossary-listing) · [Batch advice](#batch-advice)
+			[Explicit advice](#explicit-advice) · [JSON advice](#json-advice) · [Multi-surface generation](#multi-surface-generation) · [Concept explanation](#concept-explanation) · [Glossary counts](#glossary-counts) · [Batch advice](#batch-advice)
 
 			##### Explicit advice
 
@@ -67,11 +67,15 @@ notes: [
 			Preferred function name for reading an available value: getCurrentUser
 			```
 
-			##### Glossary listing
+			##### Glossary counts
 
 			```text
-			Concepts: current_user, job_runner, task_runner
-			Expressions: fetch_user, get_current_user, get_user, user_name
+			Project: chish-chosh-gloss
+			Atoms: 8
+			Compounds: 1
+			Expressions: 4
+			Concepts: 3
+			Deprecated entries: 0
 			```
 
 			##### Batch advice

@@ -23,12 +23,18 @@ project_scope:
     nonblank IDs or the literal flag global: true. Existing entries without either field are
     global. The same vocabulary IDs and definitions are reused across projects.
   - >-
-    Apply the project filter before advice, generation, resolution, explanations, listing,
+    Apply the project filter before advice, generation, resolution, explanations, statistics,
     search and batch results. An expression is eligible only if all of its component atoms are
     visible, including atoms within compounds. A visible concept can offer only eligible
     expressions. Embedding search ranks eligible entries and must never return an out-of-scope
     entry as an alternative. gloss validate checks the whole glossary so a maintainer can catch
     invalid scope declarations and references from any directory.
+
+statistics: >-
+  Gloss stats reports counts for atoms, compounds, expressions and concepts visible in the
+  active project, including global entries. Count each visible entry once, even if it belongs
+  to several projects. The deprecated count is a subset of those entries. Search requires
+  a query and can restrict matches to deprecated entries.
 
 topics:
   - >-
