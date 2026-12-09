@@ -7,23 +7,26 @@
 #### Milestones
 
 ```yaml
-first_milestone: Exact TypeScript function advice
+first_milestone: Local glossary CLI
 
 first_milestone_scope: >-
-  Load a local YAML fixture with atoms and function expressions for get user and fetch user.
-  Include working-directory selection, the project override and atom scoping. Apply concept
-  scoping when concept commands are added. Support validate and concise advise for the verb +
-  noun pattern on ts:function. Valid advice prints one name and a newline. Failures emit
-  diagnostics on stderr and leave stdout empty. Verify through CLI subprocesses with Ollama
-  unavailable. Use the acceptance table as the pass/fail checklist. A proposed starting
-  convention is one glossary.yaml in the working directory.
+  Support all invocations in cli.sh against a local YAML glossary. Include project selection
+  from the working directory, the explicit project override, and visibility for atoms and
+  concepts. Provide concise, explicit and JSON advice, multi-surface generation, batch advice,
+  concept resolution and explanation with optional topic filtering, glossary counts, lexical
+  search with deprecation filtering, and whole-glossary validation.
+
+verification: >-
+  Use cli-usecases.csv for normal and edge cases for every invocation. Use acceptance.csv
+  for cross-cutting behavior, including invalid references, exact advice, project overrides,
+  and visibility. Verify with CLI subprocesses and Ollama unavailable. The proposed starting
+  convention is a glossary.yaml in the working directory.
 
 later_milestones: >-
-  Add glossary counts, search with deprecation filtering, synonym resolution, concept explanations and
-  topic-filtered lookup. Add multi-surface rendering, explicit advice, machine-readable output
-  and batch advice after settling their contracts. Add embedding-assisted lookup after defining
-  ranking and failure behavior. Semantic retrieval suggests existing glossary expressions and
-  uses the same validation and rendering rules as exact advice.
+  Evaluate embedding-assisted search against the lexical baseline. Consider a semantic
+  fallback for unresolved phrases after defining ranking, confidence and failure behavior.
+  Semantic retrieval suggests existing glossary entries and applies the same visibility,
+  validation and rendering rules as the local CLI.
 ```
 
 #### Open decisions
@@ -124,7 +127,7 @@ topics:
 | Ask for concise ts:function advice for get user and fetch user | naming | Exit zero and print getUser or fetchUser respectively to stdout | advise-exact | Valid fixture defining get_user and fetch_user for functions |
 | Ask for ts:function advice for get widget | naming | Exit nonzero with a diagnostic on stderr and no recommendation on stdout | reject-unknown | Valid fixture without widget |
 | Ask for ts:function advice for user get | naming | Exit nonzero with a diagnostic and no reordered recommendation | reject-order | Valid fixture with only the verb-plus-noun expressions for get and fetch |
-| Ask for advice on a surface unsupported in the first milestone | cli | Exit nonzero with a diagnostic and no recommendation | reject-surface | Valid fixture with function-only expressions |
+| Ask for advice on a surface unsupported by the selected expression | cli | Exit nonzero with a diagnostic and no recommendation | reject-surface | Valid fixture with function-only expressions |
 | Ask for advice in an unsupported context | cli | Exit nonzero with a diagnostic and no recommendation | reject-context | Valid fixture with function-only expressions |
 | Run both known exact advice cases and validate the fixture | naming.semantic | Results and exit statuses match repeated runs with the same fixture | offline | Ollama unavailable |
 | Run get user advice from each listed project directory | glossary.scope | Exit zero and print getUser in both directories | scope-cwd | Shared fixture with a user atom scoped to chish-chosh-gloss and another project |
@@ -136,7 +139,7 @@ topics:
 | Run gloss explain task_runner --topic tooling | glossary.topics | Display the definition of task_runner | topic-explain | A tooling concept is visible in the active project |
 | Resolve its alias with --topic tooling | glossary.topics | Report no visible match and omit the restricted concept from alternatives | topic-isolation | A matching tooling concept is restricted to another project |
 | Resolve its alias with and without --topic tooling | glossary.topics | Exclude the untagged concept with the filter and allow it through normal resolution without the filter | topic-optional | A visible concept has no topics |
-| Run gloss stats from two different project directories | glossary.scope | Counts include global and matching entries once per invocation and exclude entries restricted to another project. Output includes deprecated count and omits entry names. | later-stats-scope | Fixture with global and project-specific entries including a deprecated entry |
+| Run gloss stats from two different project directories | glossary.scope | Counts include global and matching entries once per invocation and exclude entries restricted to another project. Output includes deprecated count and omits entry names. | stats-scope | Fixture with global and project-specific entries including a deprecated entry |
 
 #### CLI pseudocode and embedding feasibility
 
@@ -182,9 +185,9 @@ flows:
     steps:
       - Look up the phrase in the project-visible concept and alias index.
       - Return the unique exact concept ID or report known ambiguity.
-      - For a no-match result, consider semantic lookup only if enabled.
+      - For a no-match result, report no match. A later backend could offer semantic suggestions.
     embeddings: Potentially useful for paraphrases missing from the alias index. Preserve exact aliases and surface known ambiguity.
-    feasibility: Ship the alias index first. Establish score thresholds and how to show uncertain candidates before enabling semantic fallback.
+    feasibility: Start with the alias index. Establish score thresholds and how to show uncertain candidates before enabling semantic fallback.
 
   explain-concept:
     steps:
@@ -322,13 +325,13 @@ embedding_trial:
 | --- | --- | --- | --- | --- |
 | Get a preferred name for a phrase on a specific surface | naming | First milestone | advise | Developer |
 | Detect invalid references and rules before distributing a glossary | glossary | First milestone | validate | Glossary maintainer |
-| Count visible entries and search for terms including deprecated matches | glossary | Later | curate | Glossary maintainer |
-| Resolve a phrase or synonym and explain the concept and preferred expressions | glossary | Later | resolve | Developer |
-| Generate corresponding names for multiple surfaces | naming | Later | generate | Developer |
-| Consume structured advice and submit batches | cli | Later | automate | Script or AI agent |
+| Count visible entries and search for terms including deprecated matches | glossary | First milestone | curate | Glossary maintainer |
+| Resolve a phrase or synonym and explain the concept and preferred expressions | glossary | First milestone | resolve | Developer |
+| Generate corresponding names for multiple surfaces | naming | First milestone | generate | Developer |
+| Consume structured advice and submit batches | cli | First milestone | automate | Script or AI agent |
 | Find relevant glossary expressions for a phrase without an exact match | naming.semantic | Later | semantic | Developer |
-| Reuse a glossary across projects while controlling which atoms and concepts each project can see | glossary.scope | First milestone for atoms and later for glossary concepts | scope | Glossary maintainer |
-| Resolve a phrase or explain a concept in a topic such as tooling | glossary.topics | Later with concept lookup | topic-lookup | Developer |
+| Reuse a glossary across projects while controlling which atoms and concepts each project can see | glossary.scope | First milestone | scope | Glossary maintainer |
+| Resolve a phrase or explain a concept in a topic such as tooling | glossary.topics | First milestone | topic-lookup | Developer |
 
 ## Usage and draft contracts
 
@@ -352,9 +355,10 @@ atoms:
     meaning: "currently enabled or in active state"
 ```
 
-#### Draft CLI commands
+#### First milestone CLI commands
 
 ```bash
+# First milestone command examples. Select a local glossary fixture before running them.
 # Illustrative successful outputs assume a glossary with the matching entries.
 
 # Ask for naming advice in a specific context and surface (human-friendly concise output)
@@ -492,24 +496,6 @@ expressions:
     parts: [fetch, user]
     meaning: "retrieve user from remote source"
     allowed_surfaces: [function, method]
-```
-
-#### First milestone command examples
-
-```bash
-# Run each example with the glossary fixture selected through the agreed discovery mechanism.
-gloss validate
-gloss advise "get user" --context ts --surface function --format concise
-gloss advise "fetch user" --context ts --surface function --format concise
-gloss advise "get widget" --context ts --surface function --format concise
-gloss advise "user get" --context ts --surface function --format concise
-gloss advise "get user" --context ts --surface route --format concise
-gloss advise "get user" --context unknown --surface function --format concise
-
-# Run with the same shared glossary selected from each directory.
-(cd /work/chish-chosh-gloss && gloss advise "get user" --context ts --surface function --format concise)
-(cd /work/unlisted && gloss advise "get user" --project chish-chosh-gloss --context ts --surface function --format concise)
-(cd /work/unlisted && gloss advise "get account" --context ts --surface function --format concise)
 ```
 
 #### Draft grammar

@@ -1,3 +1,4 @@
+# First milestone command examples. Select a local glossary fixture before running them.
 # Illustrative successful outputs assume a glossary with the matching entries.
 
 # Ask for naming advice in a specific context and surface (human-friendly concise output)

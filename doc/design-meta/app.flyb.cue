@@ -10,7 +10,7 @@ reports: [{
 	sections: [
 		#Section & {title: "Overview and milestones", _entries: ["project", "milestones", "open-decisions"]},
 		#Section & {title: "Requirements", _entries: ["usecases", "cli-usecases", "cli-flows", "constraints", "acceptance", "glossary-concepts"]},
-		#Section & {title: "Usage and draft contracts", _entries: ["grammar", "atoms", "compounds", "expressions", "cli", "cli-outputs", "first-milestone", "payloads", "project-scope", "topics"]},
+		#Section & {title: "Usage and draft contracts", _entries: ["grammar", "atoms", "compounds", "expressions", "cli", "cli-outputs", "payloads", "project-scope", "topics"]},
 	]
 }]
 
@@ -25,7 +25,7 @@ reports: [{
 notes: [
 	{name: "acceptance", title: "Acceptance criteria", filepath: "examples/acceptance.csv"} & #Table,
 	{name: "atoms", title: "Draft atoms", filepath: "examples/atom.yaml"},
-	{name: "cli", title: "Draft CLI commands", filepath: "examples/cli.sh"},
+	{name: "cli", title: "First milestone CLI commands", filepath: "examples/cli.sh"},
 	{name: "cli-usecases", title: "CLI use cases and edge cases", filepath: "examples/cli-usecases.csv"} & #Table,
 	{name: "cli-flows", title: "CLI pseudocode and embedding feasibility", filepath: "examples/cli-flows.yaml"},
 	{
@@ -94,7 +94,6 @@ notes: [
 	{name: "compounds", title: "Draft compounds", filepath: "examples/compound.yaml"},
 	{name: "constraints", title: "Constraints", filepath: "examples/constraints.csv"} & #Table,
 	{name: "expressions", title: "Draft expressions", filepath: "examples/expressions.yaml"},
-	{name: "first-milestone", title: "First milestone command examples", filepath: "examples/first-milestone.sh"},
 	{name: "glossary-concepts", title: "Specification concept registry", filepath: "examples/concepts.csv"} & #Table,
 	{name: "grammar", title: "Draft grammar", filepath: "examples/grammar.yaml"},
 	{name: "payloads", title: "Draft JSON payloads", filepath: "examples/payloads.ts"},

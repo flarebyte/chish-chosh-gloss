@@ -39,9 +39,9 @@ flows:
     steps:
       - Look up the phrase in the project-visible concept and alias index.
       - Return the unique exact concept ID or report known ambiguity.
-      - For a no-match result, consider semantic lookup only if enabled.
+      - For a no-match result, report no match. A later backend could offer semantic suggestions.
     embeddings: Potentially useful for paraphrases missing from the alias index. Preserve exact aliases and surface known ambiguity.
-    feasibility: Ship the alias index first. Establish score thresholds and how to show uncertain candidates before enabling semantic fallback.
+    feasibility: Start with the alias index. Establish score thresholds and how to show uncertain candidates before enabling semantic fallback.
 
   explain-concept:
     steps:
