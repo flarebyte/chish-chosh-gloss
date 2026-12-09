@@ -10,3 +10,9 @@ expressions:
     parts: [fetch, user]
     meaning: "retrieve user from remote source"
     allowed_surfaces: [function, method]
+
+  get_current_user:
+    pattern: [verb, adjective, noun]
+    parts: [get, current, user]
+    meaning: "read the user associated with the active session"
+    allowed_surfaces: [function]

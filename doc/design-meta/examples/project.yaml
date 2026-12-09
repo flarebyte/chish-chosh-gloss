@@ -53,7 +53,7 @@ topics:
     meaning or gh gloss explain task_runner --topic tooling to read the definition of a known
     concept.
   - >-
-    The proposed first topic filter accepts one topic ID per invocation and compares it exactly.
+    Resolve and explain accept one topic ID per invocation and compare it exactly.
     Apply project visibility and topic filtering before ranking candidates. An explicit topic
     matches entries tagged with that topic. Untagged entries remain eligible for unfiltered
     lookup. Concept lookup uses the concept's own tags. Its supporting atoms still need to be

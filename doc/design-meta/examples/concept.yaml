@@ -1,0 +1,13 @@
+concepts:
+  current_user:
+    meaning: The user associated with the active session.
+    aliases: [authenticated user]
+    preferred_expressions: [get_current_user]
+  task_runner:
+    meaning: Tool that runs a project task.
+    aliases: [runner]
+    topics: [tooling, automation]
+  job_runner:
+    meaning: Product component that executes queued jobs.
+    aliases: [runner]
+    topics: [product]

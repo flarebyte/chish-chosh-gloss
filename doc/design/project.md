@@ -35,10 +35,6 @@ later_milestones: >-
 ```yaml
 open_decisions:
   - >-
-    Specify concepts, synonyms and override precedence. Decide whether to add topic filtering to
-    advice and search or allow multiple topic filters in one invocation. The draft YAML
-    fragments are incomplete: name and current need definitions for the examples that use them.
-  - >-
     Define context and surface combinations and their renderers. Use one expression when
     comparing names across surfaces.
   - >-
@@ -108,7 +104,7 @@ topics:
     meaning or gh gloss explain task_runner --topic tooling to read the definition of a known
     concept.
   - >-
-    The proposed first topic filter accepts one topic ID per invocation and compares it exactly.
+    Resolve and explain accept one topic ID per invocation and compare it exactly.
     Apply project visibility and topic filtering before ranking candidates. An explicit topic
     matches entries tagged with that topic. Untagged entries remain eligible for unfiltered
     lookup. Concept lookup uses the concept's own tags. Its supporting atoms still need to be
@@ -152,6 +148,11 @@ topics:
 | Run gh gloss validate | glossary | Exit 1 and identify the duplicate key on stderr with empty stdout | glossary-duplicate-key | The selected fixture repeats an atom ID in the atoms mapping |
 | Resolve the alias with uppercase letters and extra spaces | glossary | Return the same concept ID as the original alias | phrase-normalization | A visible concept declares the alias authenticated user |
 | Run gh gloss validate with an unknown flag | cli | Exit 2 and identify the invalid flag on stderr | invalid-command-usage | A valid glossary fixture is available |
+| Run gh gloss advise for that phrase | naming | Return the exact expression and preserve its verb meaning | concept-exact-advice | A phrase matches an eligible expression and is an alias for another preferred expression |
+| Run gh gloss advise for that alias | naming | Return the second preference and omit the ineligible expression | concept-alias-preference | A unique alias resolves a concept with an ineligible first preference and an eligible second preference |
+| Run gh gloss resolve for the alias | glossary | Exit 1 and report ambiguity without a selected concept ID | concept-ambiguous-alias | Two visible concepts share an alias after normalization |
+| Run gh gloss resolve runner --topic tooling --topic automation | glossary.topics | Exit 2 with an invalid usage diagnostic | topic-repeated | The glossary has visible entries tagged tooling and automation |
+| Run gh gloss search runner --topic tooling | glossary.topics | Exit 2 with an invalid usage diagnostic | topic-unsupported | A valid glossary is available |
 
 #### CLI pseudocode and embedding feasibility
 
@@ -159,8 +160,8 @@ topics:
 shared_steps:
   load_glossary: Read and parse the selected glossary using the agreed discovery rules.
   visible_entries: Select the active project and apply project scope before lookup. Apply any supported topic filter before ranking.
-  exact_advice: Tokenize in the given order, match glossary patterns, and validate allowed surfaces. Rank eligible expressions using glossary rules.
-  alias_lookup: Look up the phrase in the visible concept and alias index. Return a unique match, report ambiguity, or report no match.
+  exact_advice: Tokenize in the given order, match glossary patterns, and validate allowed surfaces. On no exact expression match resolve a concept ID or alias and select its first eligible preferred expression.
+  alias_lookup: Try an exact visible concept ID before a normalized alias. Return a unique match, report ambiguity, or report no match.
   semantic_lookup: If enabled for the command, embed the query and compare only with cached vectors for eligible entries. Return ranked glossary candidates. Signal insufficient confidence or an unavailable backend.
   output: Render command results from glossary data. Keep machine-readable stdout separate from diagnostics.
 
@@ -307,6 +308,41 @@ embedding_trial:
 | glossary.topics | Show its definition. | explain-topic | gh gloss explain task_runner --topic tooling | normal | The visible task_runner concept is tagged tooling. |
 | glossary.topics | Return no visible match under product and omit the tooling definition. | explain-topic-edge | gh gloss explain task_runner --topic tooling | edge | With the normal setup unless specified: Run with --topic product instead of --topic tooling. |
 
+#### Concept aliases and precedence
+
+```yaml
+concept:
+  id: Exact case-sensitive key in the concepts map.
+  meaning: Required nonblank definition used by explain.
+  aliases: Optional list of synonymous phrases compared using phrase normalization.
+  preferred_expressions: Optional ordered list of expression IDs. First eligible expression wins for a requested surface.
+  validation:
+    - Reject unknown or repeated IDs in preferred_expressions.
+    - Reject duplicate normalized aliases on a single concept.
+    - Allow shared aliases across concepts. Resolve them only when visibility and topic leave one match.
+
+precedence:
+  resolve:
+    - Filter concepts by project and by topic when given.
+    - Look up the exact concept ID first.
+    - Otherwise look up the normalized alias. Return a unique match or report no match or ambiguity.
+  explain:
+    - Look up the exact visible concept ID and show its authored definition.
+    - List preferred expressions in declared order after removing entries outside the active project.
+  advice_and_generation:
+    - Use an eligible exact expression for the input phrase first. Preserve explicit verb meaning.
+    - If an exact expression exists but is ineligible for the target, report the failure without substituting a different expression.
+    - Otherwise resolve the input as a concept ID or alias.
+    - Choose the first preferred expression eligible for the active project and target surface.
+    - Report no recommendation if the concept is ambiguous or has no eligible preference.
+    - For generation choose one expression eligible for all requested surfaces and render it across those surfaces.
+  topic_filter:
+    commands: [resolve, explain]
+    limit: One exact topic ID per invocation.
+    invalid_usage: Repeating --topic or using it with advice, batch advice, generation or search exits 2.
+    deferred: Topic filtering for advice and search and any multi-topic match rules.
+```
+
 #### Constraints
 
 | concept | id | rule |
@@ -357,14 +393,14 @@ schema:
     atoms: Map IDs to kind and meaning, with optional project scope and topics.
     compounds: Map IDs to ordered parts and meaning.
     expressions: Map IDs to ordered parts, pattern, meaning and allowed_surfaces.
-    concepts: Map IDs to meaning and optional aliases, preferred expressions, project scope and topics.
+    concepts: Map IDs to meaning and optional aliases, preferred_expressions, project scope and topics.
   rules:
     - An omitted category is empty. A present category must be a mapping.
     - Require fields for each entry and reject unknown fields, unexpected types and unresolved references.
     - Entry-level metadata may include deprecated with a boolean value.
     - Validate the complete document before applying project or topic filters.
     - Keep scope declarations consistent with the project's existing global and projects rules.
-    - Settle preferred-expression field names and context-specific surface values with the concept and rendering contracts.
+    - Settle context-specific surface values with the rendering contract.
 
 normalization:
   identifiers: Compare entry IDs, references, project IDs and topic IDs exactly and case-sensitively.
@@ -422,6 +458,12 @@ atoms:
   active:
     kind: adjective
     meaning: "currently enabled or in active state"
+  current:
+    kind: adjective
+    meaning: "associated with the active session or context"
+  name:
+    kind: noun
+    meaning: "human-readable label for an entity"
 ```
 
 #### First milestone CLI commands
@@ -553,6 +595,24 @@ compounds:
     meaning: "human-readable user name"
 ```
 
+#### Example concepts
+
+```yaml
+concepts:
+  current_user:
+    meaning: The user associated with the active session.
+    aliases: [authenticated user]
+    preferred_expressions: [get_current_user]
+  task_runner:
+    meaning: Tool that runs a project task.
+    aliases: [runner]
+    topics: [tooling, automation]
+  job_runner:
+    meaning: Product component that executes queued jobs.
+    aliases: [runner]
+    topics: [product]
+```
+
 #### Draft expressions
 
 ```yaml
@@ -568,6 +628,12 @@ expressions:
     parts: [fetch, user]
     meaning: "retrieve user from remote source"
     allowed_surfaces: [function, method]
+
+  get_current_user:
+    pattern: [verb, adjective, noun]
+    parts: [get, current, user]
+    meaning: "read the user associated with the active session"
+    allowed_surfaces: [function]
 ```
 
 #### Draft grammar

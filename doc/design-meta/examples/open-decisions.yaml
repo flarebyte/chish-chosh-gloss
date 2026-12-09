@@ -1,9 +1,5 @@
 open_decisions:
   - >-
-    Specify concepts, synonyms and override precedence. Decide whether to add topic filtering to
-    advice and search or allow multiple topic filters in one invocation. The draft YAML
-    fragments are incomplete: name and current need definitions for the examples that use them.
-  - >-
     Define context and surface combinations and their renderers. Use one expression when
     comparing names across surfaces.
   - >-

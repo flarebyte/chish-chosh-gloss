@@ -9,8 +9,8 @@ reports: [{
 	filepath: "../design/project.md"
 	sections: [
 		#Section & {title: "Overview and milestones", _entries: ["project", "milestones", "open-decisions"]},
-		#Section & {title: "Requirements", _entries: ["usecases", "cli-usecases", "cli-flows", "constraints", "glossary-contract", "acceptance", "glossary-concepts"]},
-		#Section & {title: "Usage and draft contracts", _entries: ["grammar", "atoms", "compounds", "expressions", "cli", "cli-outputs", "payloads", "project-scope", "topics"]},
+		#Section & {title: "Requirements", _entries: ["usecases", "cli-usecases", "cli-flows", "constraints", "glossary-contract", "concept-contract", "acceptance", "glossary-concepts"]},
+		#Section & {title: "Usage and draft contracts", _entries: ["grammar", "atoms", "compounds", "expressions", "concept-example", "cli", "cli-outputs", "payloads", "project-scope", "topics"]},
 	]
 }]
 
@@ -92,6 +92,8 @@ notes: [
 			"""
 	},
 	{name: "compounds", title: "Draft compounds", filepath: "examples/compound.yaml"},
+	{name: "concept-contract", title: "Concept aliases and precedence", filepath: "examples/concept-contract.yaml"},
+	{name: "concept-example", title: "Example concepts", filepath: "examples/concept.yaml"},
 	{name: "constraints", title: "Constraints", filepath: "examples/constraints.csv"} & #Table,
 	{name: "expressions", title: "Draft expressions", filepath: "examples/expressions.yaml"},
 	{name: "glossary-concepts", title: "Specification concept registry", filepath: "examples/concepts.csv"} & #Table,

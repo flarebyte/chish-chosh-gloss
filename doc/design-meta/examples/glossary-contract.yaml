@@ -16,14 +16,14 @@ schema:
     atoms: Map IDs to kind and meaning, with optional project scope and topics.
     compounds: Map IDs to ordered parts and meaning.
     expressions: Map IDs to ordered parts, pattern, meaning and allowed_surfaces.
-    concepts: Map IDs to meaning and optional aliases, preferred expressions, project scope and topics.
+    concepts: Map IDs to meaning and optional aliases, preferred_expressions, project scope and topics.
   rules:
     - An omitted category is empty. A present category must be a mapping.
     - Require fields for each entry and reject unknown fields, unexpected types and unresolved references.
     - Entry-level metadata may include deprecated with a boolean value.
     - Validate the complete document before applying project or topic filters.
     - Keep scope declarations consistent with the project's existing global and projects rules.
-    - Settle preferred-expression field names and context-specific surface values with the concept and rendering contracts.
+    - Settle context-specific surface values with the rendering contract.
 
 normalization:
   identifiers: Compare entry IDs, references, project IDs and topic IDs exactly and case-sensitively.

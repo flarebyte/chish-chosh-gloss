@@ -11,3 +11,9 @@ atoms:
   active:
     kind: adjective
     meaning: "currently enabled or in active state"
+  current:
+    kind: adjective
+    meaning: "associated with the active session or context"
+  name:
+    kind: noun
+    meaning: "human-readable label for an entity"
