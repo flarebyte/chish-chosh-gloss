@@ -140,6 +140,9 @@ topics:
 | Resolve its alias with --topic tooling | glossary.topics | Report no visible match and omit the restricted concept from alternatives | topic-isolation | A matching tooling concept is restricted to another project |
 | Resolve its alias with and without --topic tooling | glossary.topics | Exclude the untagged concept with the filter and allow it through normal resolution without the filter | topic-optional | A visible concept has no topics |
 | Run gloss stats from two different project directories | glossary.scope | Counts include global and matching entries once per invocation and exclude entries restricted to another project. Output includes deprecated count and omits entry names. | stats-scope | Fixture with global and project-specific entries including a deprecated entry |
+| Repeat the same semantic lookup in two CLI invocations | naming.semantic | Reuse cached term and expression vectors in the second invocation and return the same ranked candidates | semantic-cache-reuse | Semantic lookup is enabled and the glossary and model are unchanged |
+| Edit or remove an indexed entry or change the model identity and repeat lookup | naming.semantic | Rank only current entries using vectors valid for the current inputs and model | semantic-cache-refresh | Semantic lookup has a populated cache |
+| Run a lexical search and exact advice | naming.semantic | Return the expected lexical results and advice without building an embedding index | semantic-offline-index | No embedding cache exists and Ollama is unavailable |
 
 #### CLI pseudocode and embedding feasibility
 
@@ -251,11 +254,15 @@ flows:
 
 embedding_trial:
   first_candidate: Compare lexical and Ollama-assisted search. Then evaluate whether resolve benefits from a no-match semantic fallback.
+  index: >-
+    Prepare vectors for glossary terms and expressions on the first semantic request that needs them.
+    Reuse valid cached vectors on future invocations. Refresh vectors for changed embedding inputs,
+    remove deleted entries from lookup, and rebuild when the model or preprocessing identity changes.
   inputs: Use labelled engineering terms and paraphrases plus ambiguous aliases and out-of-scope distractors.
   checks:
     - Measure top-k retrieval quality, cold and warm latency, and indexing cost against the lexical baseline.
     - Verify that exact results retain precedence and restricted entries never appear in suggestions.
-    - Cache vectors by model and preprocessing identity and rebuild on a change.
+    - Verify that repeated lookups reuse cached glossary vectors and that a changed glossary entry or model cannot return a stale match.
     - Verify that lexical search and exact resolution remain usable when Ollama is unavailable.
   open: Decide how users enable semantic lookup and how commands expose uncertain matches or backend failures.
 ```
@@ -299,14 +306,15 @@ embedding_trial:
 | naming | word-order | Match fixed word patterns and preserve order when rendering |
 | naming | verb-meaning | Preserve semantic distinctions such as get for available data and fetch for remote or asynchronous retrieval |
 | naming | surface | Enforce allowed surfaces before rendering a name |
-| naming.semantic | model-role | Use Ollama only for embeddings and derive names and explanations from glossary data and rules |
-| naming.semantic | embedding-inputs | Precompute embeddings for terms and expressions at startup or reuse cached vectors |
+| naming.semantic | model-role | Use Ollama only to produce vectors. Derive names and explanations from glossary data and rules. |
+| naming.semantic | embedding-inputs | When a command needs semantic lookup prepare the term and expression vectors before ranking. Reuse cached vectors for unchanged inputs with the same model and preprocessing identity. |
 | glossary.scope | cwd-project | Use the basename of the current working directory as the project ID unless --project explicitly supplies an ID |
 | glossary.scope | entry-scope | An atom or concept may declare a nonempty projects list or global true. Legacy entries with neither declaration are global. |
 | glossary.scope | scope-filter | Filter entries before matching ranking or displaying vocabulary; require all parts of a candidate expression to be in scope |
 | glossary.scope | scope-validation | Validate scope declarations and references across the complete glossary even when invoked from a project with a restricted view |
 | glossary.topics | topic-labels | An atom or concept may declare a topics list of distinct nonblank IDs |
 | glossary.topics | topic-filter | When requested require an explicit topic match on the entry and preserve project visibility |
+| naming.semantic | embedding-offline | Exact and lexical commands run without loading or building the embedding index |
 
 #### Specification concept registry
 

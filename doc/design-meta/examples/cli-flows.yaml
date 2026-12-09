@@ -105,10 +105,14 @@ flows:
 
 embedding_trial:
   first_candidate: Compare lexical and Ollama-assisted search. Then evaluate whether resolve benefits from a no-match semantic fallback.
+  index: >-
+    Prepare vectors for glossary terms and expressions on the first semantic request that needs them.
+    Reuse valid cached vectors on future invocations. Refresh vectors for changed embedding inputs,
+    remove deleted entries from lookup, and rebuild when the model or preprocessing identity changes.
   inputs: Use labelled engineering terms and paraphrases plus ambiguous aliases and out-of-scope distractors.
   checks:
     - Measure top-k retrieval quality, cold and warm latency, and indexing cost against the lexical baseline.
     - Verify that exact results retain precedence and restricted entries never appear in suggestions.
-    - Cache vectors by model and preprocessing identity and rebuild on a change.
+    - Verify that repeated lookups reuse cached glossary vectors and that a changed glossary entry or model cannot return a stale match.
     - Verify that lexical search and exact resolution remain usable when Ollama is unavailable.
   open: Decide how users enable semantic lookup and how commands expose uncertain matches or backend failures.

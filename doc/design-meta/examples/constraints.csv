@@ -3,11 +3,12 @@ known-parts,Every part of an accepted expression must exist in the glossary,glos
 word-order,Match fixed word patterns and preserve order when rendering,naming
 verb-meaning,Preserve semantic distinctions such as get for available data and fetch for remote or asynchronous retrieval,naming
 surface,Enforce allowed surfaces before rendering a name,naming
-model-role,Use Ollama only for embeddings and derive names and explanations from glossary data and rules,naming.semantic
-embedding-inputs,Precompute embeddings for terms and expressions at startup or reuse cached vectors,naming.semantic
+model-role,Use Ollama only to produce vectors. Derive names and explanations from glossary data and rules.,naming.semantic
+embedding-inputs,When a command needs semantic lookup prepare the term and expression vectors before ranking. Reuse cached vectors for unchanged inputs with the same model and preprocessing identity.,naming.semantic
 cwd-project,Use the basename of the current working directory as the project ID unless --project explicitly supplies an ID,glossary.scope
 entry-scope,An atom or concept may declare a nonempty projects list or global true. Legacy entries with neither declaration are global.,glossary.scope
 scope-filter,Filter entries before matching ranking or displaying vocabulary; require all parts of a candidate expression to be in scope,glossary.scope
 scope-validation,Validate scope declarations and references across the complete glossary even when invoked from a project with a restricted view,glossary.scope
 topic-labels,An atom or concept may declare a topics list of distinct nonblank IDs,glossary.topics
 topic-filter,When requested require an explicit topic match on the entry and preserve project visibility,glossary.topics
+embedding-offline,Exact and lexical commands run without loading or building the embedding index,naming.semantic
