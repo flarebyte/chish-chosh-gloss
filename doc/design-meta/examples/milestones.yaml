@@ -1,6 +1,7 @@
-first_milestone: Local glossary CLI
+first_milestone: Local glossary GitHub CLI extension
 
 first_milestone_scope: >-
+  Build a Go extension and verify gh chish-chosh-gloss and its gh gloss alias on Apple Silicon macOS.
   Support all invocations in cli.sh against a local YAML glossary. Include project selection
   from the working directory, the explicit project override, and visibility for atoms and
   concepts. Provide concise, explicit and JSON advice, multi-surface generation, batch advice,

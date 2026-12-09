@@ -1,7 +1,5 @@
 open_decisions:
   - >-
-    Confirm the main implementation language. The repository build settings currently name Go.
-  - >-
     Settle first-milestone glossary discovery, schema and diagnostics. Decide normalization,
     duplicate handling and numeric failure codes. Decide how to merge glossaries if multiple
     sources are introduced. Confirm whether nested invocations should eventually discover a

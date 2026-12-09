@@ -1,3 +1,12 @@
+delivery:
+  language: Go
+  distribution: Precompiled GitHub CLI extension
+  future_release_repository: flarebyte/gh-chish-chosh-gloss
+  extension_command: gh chish-chosh-gloss
+  alias_command: gh gloss
+  alias_setup: gh alias set gloss chish-chosh-gloss
+  primary_platform: Apple Silicon macOS
+
 purpose: >-
   Chish Chosh Gloss is a CLI for developers who need consistent names for code and data,
   maintainers who curate a shared glossary, and scripts and AI agents that consume naming
@@ -27,7 +36,7 @@ project_scope:
     search and batch results. An expression is eligible only if all of its component atoms are
     visible, including atoms within compounds. A visible concept can offer only eligible
     expressions. Embedding search ranks eligible entries and must never return an out-of-scope
-    entry as an alternative. gloss validate checks the whole glossary so a maintainer can catch
+    entry as an alternative. gh gloss validate checks the whole glossary so a maintainer can catch
     invalid scope declarations and references from any directory.
 
 statistics: >-
@@ -40,8 +49,8 @@ topics:
   - >-
     Maintainers can add topics: [tooling, automation] to an atom or concept. Topics are optional
     vocabulary labels. They describe where a meaning is relevant, while project scope controls
-    where an entry is visible. Use gloss resolve "runner" --topic tooling to find the tooling
-    meaning or gloss explain task_runner --topic tooling to read the definition of a known
+    where an entry is visible. Use gh gloss resolve "runner" --topic tooling to find the tooling
+    meaning or gh gloss explain task_runner --topic tooling to read the definition of a known
     concept.
   - >-
     The proposed first topic filter accepts one topic ID per invocation and compares it exactly.

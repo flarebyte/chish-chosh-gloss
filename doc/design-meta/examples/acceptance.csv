@@ -1,6 +1,6 @@
 id,setup,action,expected,concept
-validate-valid,Complete local fixture with get fetch and user,Run gloss validate,Exit zero,glossary
-validate-broken,Fixture containing an expression with an undefined part,Run gloss validate,Exit nonzero and identify the expression and missing part on stderr,glossary
+validate-valid,Complete local fixture with get fetch and user,Run gh gloss validate,Exit zero,glossary
+validate-broken,Fixture containing an expression with an undefined part,Run gh gloss validate,Exit nonzero and identify the expression and missing part on stderr,glossary
 advise-exact,Valid fixture defining get_user and fetch_user for functions,Ask for concise ts:function advice for get user and fetch user,Exit zero and print getUser or fetchUser respectively to stdout,naming
 reject-unknown,Valid fixture without widget,Ask for ts:function advice for get widget,Exit nonzero with a diagnostic on stderr and no recommendation on stdout,naming
 reject-order,Valid fixture with only the verb-plus-noun expressions for get and fetch,Ask for ts:function advice for user get,Exit nonzero with a diagnostic and no reordered recommendation,naming
@@ -11,12 +11,13 @@ scope-cwd,Shared fixture with a user atom scoped to chish-chosh-gloss and anothe
 scope-filter,Same glossary fixture selected from an unlisted project directory,Run get user advice,Exit nonzero and leave stdout empty,glossary.scope
 scope-override,Same glossary fixture selected from an unlisted project directory,Run get user advice with --project chish-chosh-gloss,Exit zero and print getUser,glossary.scope
 scope-global,Shared fixture with globally visible get and account atoms,Run get account advice from both a listed and an unlisted project directory,Exit zero and print getAccount in both directories,glossary.scope
-scope-invalid,Fixture with an atom declaring both global true and projects,Run gloss validate from an unlisted directory,Exit nonzero and identify the invalid atom on stderr,glossary.scope
-topic-resolve,Visible tooling and product concepts share the alias runner,Run gloss resolve runner --topic tooling,Return the tooling concept only,glossary.topics
-topic-explain,A tooling concept is visible in the active project,Run gloss explain task_runner --topic tooling,Display the definition of task_runner,glossary.topics
+scope-invalid,Fixture with an atom declaring both global true and projects,Run gh gloss validate from an unlisted directory,Exit nonzero and identify the invalid atom on stderr,glossary.scope
+topic-resolve,Visible tooling and product concepts share the alias runner,Run gh gloss resolve runner --topic tooling,Return the tooling concept only,glossary.topics
+topic-explain,A tooling concept is visible in the active project,Run gh gloss explain task_runner --topic tooling,Display the definition of task_runner,glossary.topics
 topic-isolation,A matching tooling concept is restricted to another project,Resolve its alias with --topic tooling,Report no visible match and omit the restricted concept from alternatives,glossary.topics
 topic-optional,A visible concept has no topics,Resolve its alias with and without --topic tooling,Exclude the untagged concept with the filter and allow it through normal resolution without the filter,glossary.topics
-stats-scope,Fixture with global and project-specific entries including a deprecated entry,Run gloss stats from two different project directories,Counts include global and matching entries once per invocation and exclude entries restricted to another project. Output includes deprecated count and omits entry names.,glossary.scope
+stats-scope,Fixture with global and project-specific entries including a deprecated entry,Run gh gloss stats from two different project directories,Counts include global and matching entries once per invocation and exclude entries restricted to another project. Output includes deprecated count and omits entry names.,glossary.scope
 semantic-cache-reuse,Semantic lookup is enabled and the glossary and model are unchanged,Repeat the same semantic lookup in two CLI invocations,Reuse cached term and expression vectors in the second invocation and return the same ranked candidates,naming.semantic
 semantic-cache-refresh,Semantic lookup has a populated cache,Edit or remove an indexed entry or change the model identity and repeat lookup,Rank only current entries using vectors valid for the current inputs and model,naming.semantic
 semantic-offline-index,No embedding cache exists and Ollama is unavailable,Run a lexical search and exact advice,Return the expected lexical results and advice without building an embedding index,naming.semantic
+extension-entry,Apple Silicon macOS with GitHub CLI and the locally built Go extension installed,Run gh chish-chosh-gloss validate and gh gloss validate with the alias configured,Both commands dispatch to the same extension and validation succeeds offline,cli
