@@ -23,7 +23,7 @@ schema:
     - Entry-level metadata may include deprecated with a boolean value.
     - Validate the complete document before applying project or topic filters.
     - Keep scope declarations consistent with the project's existing global and projects rules.
-    - Settle context-specific surface values with the rendering contract.
+    - Validate allowed_surfaces against the complete target IDs in the rendering contract.
 
 normalization:
   identifiers: Compare entry IDs, references, project IDs and topic IDs exactly and case-sensitively.

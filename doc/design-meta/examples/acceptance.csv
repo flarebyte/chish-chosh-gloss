@@ -4,8 +4,8 @@ validate-broken,Fixture containing an expression with an undefined part,Run gh g
 advise-exact,Valid fixture defining get_user and fetch_user for functions,Ask for concise ts:function advice for get user and fetch user,Exit zero and print getUser or fetchUser respectively to stdout,naming
 reject-unknown,Valid fixture without widget,Ask for ts:function advice for get widget,Exit nonzero with a diagnostic on stderr and no recommendation on stdout,naming
 reject-order,Valid fixture with only the verb-plus-noun expressions for get and fetch,Ask for ts:function advice for user get,Exit nonzero with a diagnostic and no reordered recommendation,naming
-reject-surface,Valid fixture with function-only expressions,Ask for advice on a surface unsupported by the selected expression,Exit nonzero with a diagnostic and no recommendation,cli
-reject-context,Valid fixture with function-only expressions,Ask for advice in an unsupported context,Exit nonzero with a diagnostic and no recommendation,cli
+reject-surface,Valid fixture with function-only expressions,Run gh gloss advise for get user with --context api --surface route,Exit 1 and identify the disallowed target on stderr with no recommendation,cli
+reject-context,Valid fixture with function-only expressions,Ask for advice in an unsupported context,Exit 2 with a diagnostic and no recommendation,cli
 offline,Ollama unavailable,Run both known exact advice cases and validate the fixture,Results and exit statuses match repeated runs with the same fixture,naming.semantic
 scope-cwd,Shared fixture with a user atom scoped to chish-chosh-gloss and another project,Run get user advice from each listed project directory,Exit zero and print getUser in both directories,glossary.scope
 scope-filter,Same glossary fixture selected from an unlisted project directory,Run get user advice,Exit nonzero and leave stdout empty,glossary.scope
@@ -31,3 +31,5 @@ concept-alias-preference,A unique alias resolves a concept with an ineligible fi
 concept-ambiguous-alias,Two visible concepts share an alias after normalization,Run gh gloss resolve for the alias,Exit 1 and report ambiguity without a selected concept ID,glossary
 topic-repeated,The glossary has visible entries tagged tooling and automation,Run gh gloss resolve runner --topic tooling --topic automation,Exit 2 with an invalid usage diagnostic,glossary.topics
 topic-unsupported,A valid glossary is available,Run gh gloss search runner --topic tooling,Exit 2 with an invalid usage diagnostic,glossary.topics
+render-all-targets,The fixture allows get_current_user on all three targets,Generate variants in the order ts:function then api:route then sql:column,Return getCurrentUser then get-current-user then get_current_user using the same expression,naming
+render-duplicate-target,The fixture allows get_current_user for ts:function,Request ts:function twice with --surfaces,Exit 2 with a duplicate target diagnostic and empty stdout,cli

@@ -3,16 +3,16 @@ expressions:
     pattern: [verb, noun]
     parts: [get, user]
     meaning: "read user from current context"
-    allowed_surfaces: [function, method]
+    allowed_surfaces: ["ts:function"]
 
   fetch_user:
     pattern: [verb, noun]
     parts: [fetch, user]
     meaning: "retrieve user from remote source"
-    allowed_surfaces: [function, method]
+    allowed_surfaces: ["ts:function"]
 
   get_current_user:
     pattern: [verb, adjective, noun]
     parts: [get, current, user]
     meaning: "read the user associated with the active session"
-    allowed_surfaces: [function]
+    allowed_surfaces: ["ts:function", "api:route", "sql:column"]

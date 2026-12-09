@@ -1,8 +1,5 @@
 open_decisions:
   - >-
-    Define context and surface combinations and their renderers. Use one expression when
-    comparing names across surfaces.
-  - >-
     Assign the JSON sketches to commands and decide field semantics, including concept or
     expression IDs versus rendered names, confidence, errors and batch ordering. The existing
     advice sketch prefers fetchUser and is separate from the CLI sketch for get current user.

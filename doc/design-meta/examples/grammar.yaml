@@ -26,11 +26,11 @@ rules:
   - Preserve noun order because userProfile and profileUser differ in meaning.
 
 rendering:
-  description: Render structured expressions automatically for the target surface.
+  expression: get_current_user
   examples:
-    function: getUserById
-    route: get-user-by-id
-    db: user_id
+    "ts:function": getCurrentUser
+    "api:route": get-current-user
+    "sql:column": get_current_user
 
 concept_overrides:
   description: Define preferred expressions and prevent invalid combinations for important meanings.

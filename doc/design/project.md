@@ -35,9 +35,6 @@ later_milestones: >-
 ```yaml
 open_decisions:
   - >-
-    Define context and surface combinations and their renderers. Use one expression when
-    comparing names across surfaces.
-  - >-
     Assign the JSON sketches to commands and decide field semantics, including concept or
     expression IDs versus rendered names, confidence, errors and batch ordering. The existing
     advice sketch prefers fetchUser and is separate from the CLI sketch for get current user.
@@ -126,8 +123,8 @@ topics:
 | Ask for concise ts:function advice for get user and fetch user | naming | Exit zero and print getUser or fetchUser respectively to stdout | advise-exact | Valid fixture defining get_user and fetch_user for functions |
 | Ask for ts:function advice for get widget | naming | Exit nonzero with a diagnostic on stderr and no recommendation on stdout | reject-unknown | Valid fixture without widget |
 | Ask for ts:function advice for user get | naming | Exit nonzero with a diagnostic and no reordered recommendation | reject-order | Valid fixture with only the verb-plus-noun expressions for get and fetch |
-| Ask for advice on a surface unsupported by the selected expression | cli | Exit nonzero with a diagnostic and no recommendation | reject-surface | Valid fixture with function-only expressions |
-| Ask for advice in an unsupported context | cli | Exit nonzero with a diagnostic and no recommendation | reject-context | Valid fixture with function-only expressions |
+| Run gh gloss advise for get user with --context api --surface route | cli | Exit 1 and identify the disallowed target on stderr with no recommendation | reject-surface | Valid fixture with function-only expressions |
+| Ask for advice in an unsupported context | cli | Exit 2 with a diagnostic and no recommendation | reject-context | Valid fixture with function-only expressions |
 | Run both known exact advice cases and validate the fixture | naming.semantic | Results and exit statuses match repeated runs with the same fixture | offline | Ollama unavailable |
 | Run get user advice from each listed project directory | glossary.scope | Exit zero and print getUser in both directories | scope-cwd | Shared fixture with a user atom scoped to chish-chosh-gloss and another project |
 | Run get user advice | glossary.scope | Exit nonzero and leave stdout empty | scope-filter | Same glossary fixture selected from an unlisted project directory |
@@ -153,6 +150,8 @@ topics:
 | Run gh gloss resolve for the alias | glossary | Exit 1 and report ambiguity without a selected concept ID | concept-ambiguous-alias | Two visible concepts share an alias after normalization |
 | Run gh gloss resolve runner --topic tooling --topic automation | glossary.topics | Exit 2 with an invalid usage diagnostic | topic-repeated | The glossary has visible entries tagged tooling and automation |
 | Run gh gloss search runner --topic tooling | glossary.topics | Exit 2 with an invalid usage diagnostic | topic-unsupported | A valid glossary is available |
+| Generate variants in the order ts:function then api:route then sql:column | naming | Return getCurrentUser then get-current-user then get_current_user using the same expression | render-all-targets | The fixture allows get_current_user on all three targets |
+| Request ts:function twice with --surfaces | cli | Exit 2 with a duplicate target diagnostic and empty stdout | render-duplicate-target | The fixture allows get_current_user for ts:function |
 
 #### CLI pseudocode and embedding feasibility
 
@@ -288,7 +287,7 @@ embedding_trial:
 | cli | Exit zero and emit one parseable JSON document containing the preferred name. | advise-json | gh gloss advise "get current user" --context ts --surface function --json | normal | The fixture defines a single eligible preferred expression. |
 | cli | Exit nonzero and emit no successful recommendation. The JSON error representation is open. | advise-json-edge | gh gloss advise "get current user" --context ts --surface function --json | edge | With the normal setup unless specified: Replace the phrase with one containing an undefined atom and disable semantic lookup. |
 | naming | Return a variant for each requested surface with the correct rendering. | generate-surfaces | gh gloss generate "get current user" --surfaces ts:function,api:route,sql:column | normal | The fixture allows the same expression on all requested surfaces. |
-| naming | Identify the barred target and emit no variant for it. Partial-result and exit-status policy are open. | generate-surfaces-edge | gh gloss generate "get current user" --surfaces ts:function,api:route,sql:column | edge | With the normal setup unless specified: Use a fixture where the expression is barred from one requested surface. |
+| naming | Exit 1 and identify the barred target on stderr. Leave stdout empty for the entire request. | generate-surfaces-edge | gh gloss generate "get current user" --surfaces ts:function,api:route,sql:column | edge | With the normal setup unless specified: Use a fixture where the expression is barred from one requested surface. |
 | glossary | Return the stable ID current_user. | resolve-alias | gh gloss resolve "authenticated user" | normal | Authenticated user is a declared alias of current_user. |
 | glossary | Report ambiguity and do not silently select one concept. | resolve-alias-edge | gh gloss resolve "authenticated user" | edge | With the normal setup unless specified: Use a fixture where two visible concepts share the same alias. |
 | glossary | Show its definition and preferred expression. | explain-concept | gh gloss explain current_user | normal | The concept current_user has a definition and a preferred expression. |
@@ -400,7 +399,7 @@ schema:
     - Entry-level metadata may include deprecated with a boolean value.
     - Validate the complete document before applying project or topic filters.
     - Keep scope declarations consistent with the project's existing global and projects rules.
-    - Settle context-specific surface values with the rendering contract.
+    - Validate allowed_surfaces against the complete target IDs in the rendering contract.
 
 normalization:
   identifiers: Compare entry IDs, references, project IDs and topic IDs exactly and case-sensitively.
@@ -422,6 +421,51 @@ diagnostics:
 deferred:
   - Multiple glossary sources and merge precedence.
   - Parent-directory discovery and project-root detection.
+```
+
+#### Context and surface rendering
+
+```yaml
+targets:
+  - id: "ts:function"
+    context: ts
+    surface: function
+    renderer: lowerCamelCase
+    example: getCurrentUser
+  - id: "api:route"
+    context: api
+    surface: route
+    renderer: lowercase words joined by hyphens
+    example: get-current-user
+  - id: "sql:column"
+    context: sql
+    surface: column
+    renderer: lowercase words joined by underscores
+    example: get_current_user
+
+shared_example:
+  expression_id: get_current_user
+  ordered_parts: [get, current, user]
+
+rules:
+  - Accept only the listed context and surface pairs. Compare both identifiers exactly.
+  - Store complete target IDs in an expression's allowed_surfaces list.
+  - Expand compounds into their ordered atom parts. Preserve the order and meaning of the selected expression.
+  - Use atom IDs as rendering words. Split at underscores and lower-to-upper boundaries, so byId contributes by and id.
+  - Lowercase the words. For lowerCamelCase capitalize the first letter of each word after the first and join without a separator.
+  - Render a route as a single segment. Render a SQL column as an unquoted name.
+
+commands:
+  advise_and_batch: Combine --context and --surface into one target and apply the same renderer in every output format.
+  generate:
+    - Parse --surfaces as a comma-separated list of distinct target IDs and preserve caller order.
+    - Select one expression eligible for every requested target before emitting any variant.
+    - Return all variants together. If the expression cannot serve every target, report the failing target and leave stdout empty.
+
+failure_codes:
+  invalid_usage: Exit 2 for unknown pairs, malformed target lists or repeated targets.
+  ineligible_expression: Exit 1 for a known target excluded by the expression or by project scope.
+  invalid_glossary: Exit 1 if allowed_surfaces names an unsupported pair.
 ```
 
 #### Use cases
@@ -621,19 +665,19 @@ expressions:
     pattern: [verb, noun]
     parts: [get, user]
     meaning: "read user from current context"
-    allowed_surfaces: [function, method]
+    allowed_surfaces: ["ts:function"]
 
   fetch_user:
     pattern: [verb, noun]
     parts: [fetch, user]
     meaning: "retrieve user from remote source"
-    allowed_surfaces: [function, method]
+    allowed_surfaces: ["ts:function"]
 
   get_current_user:
     pattern: [verb, adjective, noun]
     parts: [get, current, user]
     meaning: "read the user associated with the active session"
-    allowed_surfaces: [function]
+    allowed_surfaces: ["ts:function", "api:route", "sql:column"]
 ```
 
 #### Draft grammar
@@ -667,11 +711,11 @@ rules:
   - Preserve noun order because userProfile and profileUser differ in meaning.
 
 rendering:
-  description: Render structured expressions automatically for the target surface.
+  expression: get_current_user
   examples:
-    function: getUserById
-    route: get-user-by-id
-    db: user_id
+    "ts:function": getCurrentUser
+    "api:route": get-current-user
+    "sql:column": get_current_user
 
 concept_overrides:
   description: Define preferred expressions and prevent invalid combinations for important meanings.
