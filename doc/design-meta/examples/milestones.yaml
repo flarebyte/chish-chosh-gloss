@@ -1,0 +1,17 @@
+first_milestone: Exact TypeScript function advice
+
+first_milestone_scope: >-
+  Load a local YAML fixture with atoms and function expressions for get user and fetch user.
+  Include working-directory selection, the project override and atom scoping. Apply concept
+  scoping when concept commands are added. Support validate and concise advise for the verb +
+  noun pattern on ts:function. Valid advice prints one name and a newline. Failures emit
+  diagnostics on stderr and leave stdout empty. Verify through CLI subprocesses with Ollama
+  unavailable. Use the acceptance table as the pass/fail checklist. A proposed starting
+  convention is one glossary.yaml in the working directory.
+
+later_milestones: >-
+  Add glossary browsing, deprecation filtering, synonym resolution, concept explanations and
+  topic-filtered lookup. Add multi-surface rendering, explicit advice, machine-readable output
+  and batch advice after settling their contracts. Add embedding-assisted lookup after defining
+  ranking and failure behavior. Semantic retrieval suggests existing glossary expressions and
+  uses the same validation and rendering rules as exact advice.
