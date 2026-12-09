@@ -31,7 +31,7 @@ notes: [
 	{name: "expressions", title: "Draft expressions", filepath: "examples/expressions.yaml"},
 	{name: "first-milestone", title: "First milestone command examples", filepath: "examples/first-milestone.sh"},
 	{name: "glossary-concepts", title: "Specification concept registry", filepath: "examples/concepts.csv"} & #Table,
-	{name: "grammar", title: "Draft grammar", filepath: "examples/grammar.md"},
+	{name: "grammar", title: "Draft grammar", filepath: "examples/grammar.yaml"},
 	{name: "payloads", title: "Draft JSON payloads", filepath: "examples/payloads.ts"},
 	{name: "project", title: "Scope and open decisions", filepath: "examples/project.md"},
 	{name: "project-scope", title: "Project scope fields on draft glossary entries", filepath: "examples/project-scope.yaml"},

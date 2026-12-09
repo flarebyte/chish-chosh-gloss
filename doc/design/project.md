@@ -212,66 +212,48 @@ gloss advise "get user" --context unknown --surface function --format concise
 
 #### Draft grammar
 
-```markdown
-## 1) Term types (keep minimal)
+```yaml
+term_types:
+  verb: [get, fetch, create]
+  noun: [user, account]
+  adjective: [active, current]
+  qualifier:
+    optional: true
+    examples: [byId, fromApi]
+  compound: [user_name, access_token]
 
-* **verb** → `get`, `fetch`, `create`
-* **noun** → `user`, `account`
-* **adjective** → `active`, `current`
-* **qualifier** → `byId`, `fromApi` *(optional)*
-* **compound** → `user_name`, `access_token`
+core_patterns:
+  - parts: [verb, noun]
+    example: getUser
+  - parts: [verb, adjective, noun]
+    example: getActiveUser
+  - parts: [adjective, noun]
+    example: activeUser
+  - parts: [noun, noun]
+    example: userProfile
+  - parts: [verb, noun, qualifier]
+    example: getUserById
 
----
+rules:
+  - Preserve the fixed word order.
+  - Require all parts to exist in the glossary.
+  - Preserve verb meanings such as the distinction between get and fetch.
+  - Preserve noun order because userProfile and profileUser differ in meaning.
 
-## 2) Core patterns
+rendering:
+  description: Render structured expressions automatically for the target surface.
+  examples:
+    function: getUserById
+    route: get-user-by-id
+    db: user_id
 
-* `verb + noun` → `getUser`
-* `verb + adj + noun` → `getActiveUser`
-* `adj + noun` → `activeUser`
-* `noun + noun` → `userProfile`
-* `verb + noun + qualifier` → `getUserById`
+concept_overrides:
+  description: Define preferred expressions and prevent invalid combinations for important meanings.
+  examples: [current_user, access_token]
 
----
+resolution_flow: [input, tokenize, match pattern, validate, rank, render]
 
-## 3) Rules
-
-* fixed word order (no reordering)
-* all parts must exist in glossary
-* verbs carry meaning (`get` ≠ `fetch`)
-* noun order matters (`userProfile` ≠ `profileUser`)
-
----
-
-## 4) Rendering (automatic)
-
-Same structure → different formats:
-
-* function → `getUserById`
-* route → `get-user-by-id`
-* db → `user_id`
-
----
-
-## 5) Concepts (override when needed)
-
-Use for important meanings:
-
-* `current_user`
-* `access_token`
-
-They define preferred expressions and prevent bad combinations.
-
----
-
-## 6) Resolution flow
-
-Input → tokenize → match pattern → validate → rank → render
-
----
-
-## Core idea
-
-**Small set of word types + fixed patterns + automatic formatting = consistent naming without complexity**
+core_idea: A small set of word types, fixed patterns and automatic formatting keep naming consistent.
 ```
 
 #### Draft JSON payloads
