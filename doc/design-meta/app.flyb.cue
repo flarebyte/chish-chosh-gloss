@@ -9,7 +9,7 @@ reports: [{
 	filepath: "../design/project.md"
 	sections: [
 		#Section & {title: "Overview and milestones", _entries: ["project", "milestones", "open-decisions"]},
-		#Section & {title: "Requirements", _entries: ["usecases", "constraints", "acceptance", "glossary-concepts"]},
+		#Section & {title: "Requirements", _entries: ["usecases", "cli-usecases", "constraints", "acceptance", "glossary-concepts"]},
 		#Section & {title: "Usage and draft contracts", _entries: ["grammar", "atoms", "compounds", "expressions", "cli", "cli-outputs", "first-milestone", "payloads", "project-scope", "topics"]},
 	]
 }]
@@ -26,6 +26,7 @@ notes: [
 	{name: "acceptance", title: "Acceptance criteria", filepath: "examples/acceptance.csv"} & #Table,
 	{name: "atoms", title: "Draft atoms", filepath: "examples/atom.yaml"},
 	{name: "cli", title: "Draft CLI commands", filepath: "examples/cli.sh"},
+	{name: "cli-usecases", title: "CLI use cases and edge cases", filepath: "examples/cli-usecases.csv"} & #Table,
 	{
 		name:  "cli-outputs"
 		title: "Expected output examples"

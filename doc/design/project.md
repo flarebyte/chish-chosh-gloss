@@ -138,6 +138,37 @@ topics:
 | Resolve its alias with and without --topic tooling | glossary.topics | Exclude the untagged concept with the filter and allow it through normal resolution without the filter | topic-optional | A visible concept has no topics |
 | Run gloss stats from two different project directories | glossary.scope | Counts include global and matching entries once per invocation and exclude entries restricted to another project. Output includes deprecated count and omits entry names. | later-stats-scope | Fixture with global and project-specific entries including a deprecated entry |
 
+#### CLI use cases and edge cases
+
+| concept | expected | id | invocation | kind | setup_or_variation |
+| --- | --- | --- | --- | --- | --- |
+| naming | Exit zero and print exactly getCurrentUser followed by a newline. | advise-concise | gloss advise "get current user" --context ts --surface function --format concise | normal | The phrase has a single eligible function expression. |
+| naming | Exit nonzero with a diagnostic on stderr and leave stdout empty. Preserve word order. | advise-concise-edge | gloss advise "get current user" --context ts --surface function --format concise | edge | With the normal setup unless specified: Replace the phrase with "user current get". |
+| naming | Return getCurrentUser and explain the difference between available data and remote retrieval. | advise-explicit | gloss advise "get current user" --context ts --surface function --format explicit | normal | The glossary distinguishes get from fetch and both expressions are visible. |
+| naming | Explain the visible recommendation and omit the restricted alternative. | advise-explicit-edge | gloss advise "get current user" --context ts --surface function --format explicit | edge | With the normal setup unless specified: Run the same invocation from a project where the alternative is restricted. |
+| cli | Exit zero and emit one parseable JSON document containing the preferred name. | advise-json | gloss advise "get current user" --context ts --surface function --json | normal | The fixture defines a single eligible preferred expression. |
+| cli | Exit nonzero and emit no successful recommendation. The JSON error representation is open. | advise-json-edge | gloss advise "get current user" --context ts --surface function --json | edge | With the normal setup unless specified: Replace the phrase with one containing an undefined atom and disable semantic lookup. |
+| naming | Return a variant for each requested surface with the correct rendering. | generate-surfaces | gloss generate "get current user" --surfaces ts:function,api:route,sql:column | normal | The fixture allows the same expression on all requested surfaces. |
+| naming | Identify the barred target and emit no variant for it. Partial-result and exit-status policy are open. | generate-surfaces-edge | gloss generate "get current user" --surfaces ts:function,api:route,sql:column | edge | With the normal setup unless specified: Use a fixture where the expression is barred from one requested surface. |
+| glossary | Return the stable ID current_user. | resolve-alias | gloss resolve "authenticated user" | normal | Authenticated user is a declared alias of current_user. |
+| glossary | Report ambiguity and do not silently select one concept. | resolve-alias-edge | gloss resolve "authenticated user" | edge | With the normal setup unless specified: Use a fixture where two visible concepts share the same alias. |
+| glossary | Show its definition and preferred expression. | explain-concept | gloss explain current_user | normal | The concept current_user has a definition and a preferred expression. |
+| glossary | Report no visible match and omit its definition and expressions. | explain-concept-edge | gloss explain current_user | edge | With the normal setup unless specified: Run from a project where current_user is restricted. |
+| glossary.scope | Return counts by entry kind and the deprecated subset. Count each visible entry once. | stats-visible | gloss stats | normal | The fixture contains global and scoped vocabulary and one visible deprecated entry. |
+| glossary.scope | Return zero for every count and omit entry names. | stats-visible-edge | gloss stats | edge | With the normal setup unless specified: Run from a project with no visible entries and use a fixture with no global entries. |
+| glossary.scope | Return visible matches and omit the restricted entry. | search-user | gloss search user | normal | Several visible entries match user while another matching entry is restricted. |
+| glossary.scope | Return an empty result without inventing matches. Exact empty-result formatting is open. | search-user-edge | gloss search user | edge | With the normal setup unless specified: Replace user with a query that has no match. |
+| glossary | Return the deprecated match only. | search-deprecated | gloss search user --deprecated | normal | One active entry and one deprecated entry match user. |
+| glossary | Return an empty result. | search-deprecated-edge | gloss search user --deprecated | edge | With the normal setup unless specified: Use a fixture with matching active entries and no matching deprecated entries. |
+| glossary | Exit zero. | validate-glossary | gloss validate | normal | The complete local fixture is valid and Ollama is unavailable. |
+| glossary | Exit nonzero and identify the expression and missing atom on stderr. | validate-glossary-edge | gloss validate | edge | With the normal setup unless specified: From an unrelated project validate a fixture with an out-of-scope expression referencing a missing atom. |
+| cli | Exit zero and emit one parseable JSON result for each input in input order. | advise-batch | echo '["get user","fetch user","user name"]' \| gloss advise-batch --context ts --surface function --json | normal | All three input phrases have eligible function expressions. |
+| cli | Exit nonzero with an input diagnostic and emit no successful batch output. | advise-batch-edge | echo '["get user","fetch user","user name"]' \| gloss advise-batch --context ts --surface function --json | edge | With the normal setup unless specified: Pipe malformed JSON into the same advise-batch command. |
+| glossary.topics | Return task_runner for tooling. | resolve-topic | gloss resolve "runner" --topic tooling | normal | Visible tooling and product concepts share the alias runner. |
+| glossary.topics | Return no visible tooling match and omit both concepts from alternatives. | resolve-topic-edge | gloss resolve "runner" --topic tooling | edge | With the normal setup unless specified: Run from a project where the tooling concept is restricted but the product concept remains visible. |
+| glossary.topics | Show its definition. | explain-topic | gloss explain task_runner --topic tooling | normal | The visible task_runner concept is tagged tooling. |
+| glossary.topics | Return no visible match under product and omit the tooling definition. | explain-topic-edge | gloss explain task_runner --topic tooling | edge | With the normal setup unless specified: Run with --topic product instead of --topic tooling. |
+
 #### Constraints
 
 | concept | id | rule |
