@@ -9,7 +9,7 @@ reports: [{
 	filepath: "../design/project.md"
 	sections: [
 		#Section & {title: "Overview and milestones", _entries: ["project", "milestones", "open-decisions"]},
-		#Section & {title: "Requirements", _entries: ["usecases", "cli-usecases", "cli-flows", "constraints", "glossary-contract", "concept-contract", "rendering-contract", "json-contract", "acceptance", "glossary-concepts"]},
+		#Section & {title: "Requirements", _entries: ["usecases", "cli-usecases", "cli-flows", "constraints", "glossary-contract", "concept-contract", "rendering-contract", "json-contract", "semantic-contract", "acceptance", "glossary-concepts"]},
 		#Section & {title: "Usage and draft contracts", _entries: ["grammar", "atoms", "compounds", "expressions", "concept-example", "cli", "cli-outputs", "payloads", "project-scope", "topics"]},
 	]
 }]
@@ -106,6 +106,7 @@ notes: [
 	{name: "open-decisions", title: "Open decisions", filepath: "examples/open-decisions.yaml"},
 	{name: "project-scope", title: "Project scope fields on draft glossary entries", filepath: "examples/project-scope.yaml"},
 	{name: "rendering-contract", title: "Context and surface rendering", filepath: "examples/rendering-contract.yaml"},
+	{name: "semantic-contract", title: "Semantic search model and ranking", filepath: "examples/semantic-search-contract.yaml"},
 	{name: "topics", title: "Topic labels on draft glossary entries", filepath: "examples/topics.yaml"},
 	{name: "usecases", title: "Use cases", filepath: "examples/usecases.csv"} & #Table,
 ]

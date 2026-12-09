@@ -3,7 +3,7 @@ shared_steps:
   visible_entries: Select the active project and apply project scope before lookup. Apply any supported topic filter before ranking.
   exact_advice: Tokenize in the given order, match glossary patterns, and validate allowed surfaces. On no exact expression match resolve a concept ID or alias and select its first eligible preferred expression.
   alias_lookup: Try an exact visible concept ID before a normalized alias. Return a unique match, report ambiguity, or report no match.
-  semantic_lookup: If enabled for the command, embed the query and compare only with cached vectors for eligible entries. Return ranked glossary candidates. Signal insufficient confidence or an unavailable backend.
+  semantic_lookup: If enabled for the command, embed the query and compare only with cached vectors for eligible entries. Return ranked glossary candidates. Return an empty result when no eligible match reaches the threshold. For an unavailable backend report a diagnostic and fail the explicit semantic request.
   output: Render command results from glossary data. Keep machine-readable stdout separate from diagnostics.
 
 flows:
@@ -63,7 +63,7 @@ flows:
       - Rank and return lexical results according to the search contract.
       - Consider semantic retrieval for queries that phrase the meaning differently.
     embeddings: Best candidate for a trial. Search can surface related terms as suggestions while leaving exact lexical hits easy to identify.
-    feasibility: Use lexical search as the baseline. Set result limits and compare top-k quality on short engineering phrases before adding vectors.
+    feasibility: Use lexical search as the baseline. Apply the semantic search contract and compare top-k quality on short engineering phrases before adding vectors.
 
   search-deprecated:
     steps:

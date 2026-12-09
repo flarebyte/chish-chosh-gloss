@@ -33,10 +33,7 @@ later_milestones: >-
 #### Open decisions
 
 ```yaml
-open_decisions:
-  - >-
-    Select the embedding model, similarity thresholds, tie-breaking, cache invalidation and
-    behavior when Ollama is unavailable for a semantic request.
+open_decisions: []
 ```
 
 #### Glossary behavior and scope
@@ -151,6 +148,9 @@ topics:
 | Pipe a batch containing get user then fetch user then get user into gh gloss advise-batch --context ts --surface function --json | cli | Exit zero and return getUser then fetchUser then getUser in an array of three advice objects | batch-order | The fixture defines get user and fetch user |
 | Pipe get user followed by get widget into gh gloss advise-batch --context ts --surface function --json | cli | Exit 1 and report failing index 1 on stderr with empty stdout | batch-item-failure | The fixture defines get user but has no widget atom |
 | Pipe an empty JSON array into gh gloss advise-batch --context ts --surface function --json | cli | Exit zero and output an empty JSON array | batch-empty | A valid glossary is selected |
+| Run explicit semantic search | naming.semantic | Return the threshold match and omit the lower score | semantic-threshold | Controlled vectors score just below and exactly at the threshold |
+| Run explicit semantic search | naming.semantic | Return exactly the first five by ascending expression ID | semantic-tie-order | Six visible expressions have the same score above the threshold |
+| Run gh gloss search runner --semantic --json | naming.semantic | Exit 1 with an actionable backend diagnostic on stderr and empty stdout | semantic-unavailable | The Ollama endpoint is unreachable and a glossary vector cache exists |
 
 #### CLI pseudocode and embedding feasibility
 
@@ -160,7 +160,7 @@ shared_steps:
   visible_entries: Select the active project and apply project scope before lookup. Apply any supported topic filter before ranking.
   exact_advice: Tokenize in the given order, match glossary patterns, and validate allowed surfaces. On no exact expression match resolve a concept ID or alias and select its first eligible preferred expression.
   alias_lookup: Try an exact visible concept ID before a normalized alias. Return a unique match, report ambiguity, or report no match.
-  semantic_lookup: If enabled for the command, embed the query and compare only with cached vectors for eligible entries. Return ranked glossary candidates. Signal insufficient confidence or an unavailable backend.
+  semantic_lookup: If enabled for the command, embed the query and compare only with cached vectors for eligible entries. Return ranked glossary candidates. Return an empty result when no eligible match reaches the threshold. For an unavailable backend report a diagnostic and fail the explicit semantic request.
   output: Render command results from glossary data. Keep machine-readable stdout separate from diagnostics.
 
 flows:
@@ -220,7 +220,7 @@ flows:
       - Rank and return lexical results according to the search contract.
       - Consider semantic retrieval for queries that phrase the meaning differently.
     embeddings: Best candidate for a trial. Search can surface related terms as suggestions while leaving exact lexical hits easy to identify.
-    feasibility: Use lexical search as the baseline. Set result limits and compare top-k quality on short engineering phrases before adding vectors.
+    feasibility: Use lexical search as the baseline. Apply the semantic search contract and compare top-k quality on short engineering phrases before adding vectors.
 
   search-deprecated:
     steps:
@@ -459,7 +459,7 @@ later_semantic_trial:
   identity: Each result identifies the stable expression ID. Rendered names belong to advice and depend on its target.
   similarity: Higher means closer under the selected model and similarity metric. It is neither a probability nor a calibrated confidence measure.
   scope: Only eligible expressions appear in results. Exact advice and alias lookup return no similarity or confidence field.
-  open: Select the model, metric, thresholds and tie rules before making this a supported CLI contract.
+  ranking_and_failures: See semantic-search-contract.yaml for model identity, provisional thresholds, tie rules and failure behavior.
 ```
 
 #### Context and surface rendering
@@ -505,6 +505,57 @@ failure_codes:
   invalid_usage: Exit 2 for unknown pairs, malformed target lists or repeated targets.
   ineligible_expression: Exit 1 for a known target excluded by the expression or by project scope.
   invalid_glossary: Exit 1 if allowed_surfaces names an unsupported pair.
+```
+
+#### Semantic search model and ranking
+
+```yaml
+delivery: Follow-up after the local CLI milestone
+command: gh gloss search <query> --semantic --json
+
+model:
+  backend: Local Ollama /api/embed
+  initial_model: "embeddinggemma:300m"
+  expected_dimensions: 768
+  identity: Use the full digest of the installed model. Record it for benchmarks and cache reuse.
+  provisioning: Report the missing model and the manual pull command. A semantic query never downloads a model automatically.
+  sources:
+    - https://ollama.com/library/embeddinggemma
+    - https://ai.google.dev/gemma/docs/embeddinggemma/model_card
+    - https://docs.ollama.com/api/embed
+    - https://docs.ollama.com/api/tags
+
+inputs:
+  query_template: "task: search result | query: {query}"
+  expression_template: "title: {expression_id} | text: {ordered_words}. {meaning}"
+  selection: Apply current project visibility before scoring. Rank expressions only in this trial.
+  validation: Require finite nonzero vectors of the expected length. Disable silent truncation.
+
+ranking:
+  metric: Cosine similarity
+  minimum_similarity: 0.60
+  maximum_matches: 5
+  defaults_status: Provisional trial settings. Tune on labelled glossary positives and unrelated queries before wider rollout.
+  ordering: Compare unrounded scores descending. Break equal scores by expression ID ascending with a case-sensitive lexical comparison.
+  empty_result: Exit 0 and return an empty matches array when no eligible score meets the inclusive threshold.
+  interpretation: Scores measure similarity. Semantic search returns suggestions and never selects a canonical concept or expression on its own.
+
+cache:
+  identity: Key each vector by model digest, dimensions, preprocessing version and a hash of the exact text sent for embedding.
+  reuse: Reuse valid vectors for unchanged inputs. Re-embed entries whose embedding text changes.
+  rebuild: Use a separate cache namespace when model digest, dimensions or preprocessing version changes.
+  eligibility: Use the current glossary and project scope on every search. A deleted or restricted entry cannot appear merely because its vector is cached.
+  recovery: Treat unreadable or invalid vectors as misses. Publish only complete cache entries.
+
+failure:
+  backend_unavailable: Exit 1 with empty stdout and an actionable stderr diagnostic. Do not substitute lexical results for an explicit semantic request.
+  actionable_details: Distinguish an unreachable Ollama service, a missing model, a timeout and an invalid embedding response.
+  lexical_behavior: The search command without --semantic and all exact commands continue to work independently of Ollama.
+
+verification:
+  - Use controlled vectors to test the inclusive threshold, result limit, tie order and empty result.
+  - Compare semantic search against lexical search on engineering paraphrases, confusable terms and unrelated queries before revising defaults.
+  - Record model digest, threshold, retrieval quality, cold and warm latency and cache behavior.
 ```
 
 #### Use cases

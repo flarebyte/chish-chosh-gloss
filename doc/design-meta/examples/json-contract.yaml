@@ -32,4 +32,4 @@ later_semantic_trial:
   identity: Each result identifies the stable expression ID. Rendered names belong to advice and depend on its target.
   similarity: Higher means closer under the selected model and similarity metric. It is neither a probability nor a calibrated confidence measure.
   scope: Only eligible expressions appear in results. Exact advice and alias lookup return no similarity or confidence field.
-  open: Select the model, metric, thresholds and tie rules before making this a supported CLI contract.
+  ranking_and_failures: See semantic-search-contract.yaml for model identity, provisional thresholds, tie rules and failure behavior.

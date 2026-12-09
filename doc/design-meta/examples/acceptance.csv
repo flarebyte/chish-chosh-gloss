@@ -36,3 +36,6 @@ render-duplicate-target,The fixture allows get_current_user for ts:function,Requ
 batch-order,The fixture defines get user and fetch user,Pipe a batch containing get user then fetch user then get user into gh gloss advise-batch --context ts --surface function --json,Exit zero and return getUser then fetchUser then getUser in an array of three advice objects,cli
 batch-item-failure,The fixture defines get user but has no widget atom,Pipe get user followed by get widget into gh gloss advise-batch --context ts --surface function --json,Exit 1 and report failing index 1 on stderr with empty stdout,cli
 batch-empty,A valid glossary is selected,Pipe an empty JSON array into gh gloss advise-batch --context ts --surface function --json,Exit zero and output an empty JSON array,cli
+semantic-threshold,Controlled vectors score just below and exactly at the threshold,Run explicit semantic search,Return the threshold match and omit the lower score,naming.semantic
+semantic-tie-order,Six visible expressions have the same score above the threshold,Run explicit semantic search,Return exactly the first five by ascending expression ID,naming.semantic
+semantic-unavailable,The Ollama endpoint is unreachable and a glossary vector cache exists,Run gh gloss search runner --semantic --json,Exit 1 with an actionable backend diagnostic on stderr and empty stdout,naming.semantic

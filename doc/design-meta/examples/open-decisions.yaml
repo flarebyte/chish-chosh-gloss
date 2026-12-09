@@ -1,4 +1,1 @@
-open_decisions:
-  - >-
-    Select the embedding model, similarity thresholds, tie-breaking, cache invalidation and
-    behavior when Ollama is unavailable for a semantic request.
+open_decisions: []
