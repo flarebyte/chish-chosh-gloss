@@ -1,0 +1,71 @@
+// Command gh-chish-chosh-gloss is the Gloss GitHub CLI extension.
+package main
+
+import (
+	"fmt"
+	"io"
+	"os"
+
+	"github.com/flarebyte/gh-chish-chosh-gloss"
+)
+
+const invocation = "gh chish-chosh-gloss"
+
+type command struct {
+	name        string
+	arguments   string
+	description string
+}
+
+var plannedCommands = []command{
+	{"advise", " <phrase>", "Suggest a name for a phrase"},
+	{"advise-batch", "", "Suggest names for phrases read from standard input"},
+	{"generate", " <phrase>", "Generate names for multiple surfaces"},
+	{"resolve", " <phrase>", "Resolve a phrase to a glossary concept"},
+	{"explain", " <concept>", "Explain a glossary concept"},
+	{"stats", "", "Count visible glossary entries"},
+	{"search", " <query>", "Search the glossary"},
+	{"validate", "", "Validate the glossary"},
+}
+
+func main() {
+	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
+}
+
+func run(args []string, stdout, stderr io.Writer) int {
+	if len(args) == 0 {
+		printHelp(stdout)
+		return 0
+	}
+	if len(args) == 1 {
+		switch args[0] {
+		case "--help", "-h", "help":
+			printHelp(stdout)
+			return 0
+		case "--version", "-v", "version":
+			fmt.Fprintf(stdout, "%s %s\n", invocation, gloss.Version())
+			return 0
+		}
+	}
+	for _, planned := range plannedCommands {
+		if args[0] != planned.name {
+			continue
+		}
+		if len(args) == 2 && (args[1] == "--help" || args[1] == "-h") {
+			fmt.Fprintf(stdout, "%s\n\nPlanned usage:\n  %s %s%s\n", planned.description, invocation, planned.name, planned.arguments)
+			return 0
+		}
+		fmt.Fprintf(stderr, "%s %s: command is not implemented yet.\n", invocation, planned.name)
+		return 1
+	}
+	fmt.Fprintf(stderr, "%s: unknown command or flag %q. See %s --help.\n", invocation, args[0], invocation)
+	return 2
+}
+
+func printHelp(w io.Writer) {
+	fmt.Fprintf(w, "Look up terminology and naming advice in a local glossary.\n\nUsage:\n  %s [command]\n\nPlanned commands:\n", invocation)
+	for _, planned := range plannedCommands {
+		fmt.Fprintf(w, "  %-13s %s\n", planned.name, planned.description)
+	}
+	fmt.Fprint(w, "\nFlags:\n  -h, --help      Show help\n  -v, --version   Show the extension version\n")
+}

@@ -2,7 +2,7 @@ package ghflarebyte
 
 project: {
   org: "flarebyte"
-  repo: "chish-chosh-gloss"
+  repo: "gh-chish-chosh-gloss"
 }
 
 sync: { mode: "push" }
@@ -11,7 +11,7 @@ repository: {
   description: "CLI for a glossary that would be an impossible madness to build"
   defaultBranch: "main"
   visibility: "public"
-  homepage: "https://github.com/flarebyte/chish-chosh-gloss"
+  homepage: "https://github.com/flarebyte/gh-chish-chosh-gloss"
   template: false
   // The PR workflow must publish the CI passed check before applying these rules.
   branchProtection: {
@@ -55,7 +55,6 @@ build: {
 }
 
 release: {
-  // Add this version source with the Go CLI.
   versionSource: "main.project.yaml"
   tagPrefix: "v"
   notesMode: "generate-notes"
