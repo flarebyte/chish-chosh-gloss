@@ -46,7 +46,9 @@ maintenance:
   status: Proposed. See cli.sh for a candidate command surface.
   entry_identity: Each entry is addressed by its kind and existing case-sensitive ID.
   read_scope: Maintainers can inspect all records in the selected file, including scoped and deprecated entries.
-  candidate_input: Create and update consume one entry mapping from stdin. Update replaces its fields and preserves the ID.
+  storage: The selected glossary file always uses YAML, regardless of the CLI payload format.
+  candidate_input: Create and update read one entry mapping from stdin. Use --input-format json for a JSON object. YAML is the default and may be selected with --input-format yaml. Update replaces the fields and preserves the ID.
+  candidate_output: Get emits an entry mapping and list emits one ID per line by default. Use --json for an entry object or an array of IDs. Successful mutations leave stdout empty.
   invariants:
     - Preserve unrelated entries. Creating a duplicate or updating a missing entry fails.
     - Validate the resulting document before publishing the edit. A rejected edit leaves the original file intact.

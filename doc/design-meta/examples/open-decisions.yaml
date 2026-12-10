@@ -3,7 +3,7 @@ open_decisions:
     status: Open
     question: Which maintenance interface best serves maintainers and agents reviewing a shared glossary?
     candidates:
-      - Use the single-entry YAML commands illustrated in cli.sh.
+      - Use the single-entry commands illustrated in cli.sh with YAML or JSON payloads and YAML storage.
       - Prefer direct YAML edits with validation or add a reviewable multi-entry change workflow for coordinated edits.
     evaluate:
       - Compare full replacement with patching when metadata must be preserved.

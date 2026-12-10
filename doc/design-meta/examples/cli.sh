@@ -68,12 +68,16 @@ YAML
 gh gloss glossary list --glossary "$maintenance_glossary" atom
 # Expected stdout: user
 gh gloss glossary get --glossary "$maintenance_glossary" atom user
+# JSON output for scripts uses the same glossary file.
+gh gloss glossary list --glossary "$maintenance_glossary" --json atom
+# Expected stdout: ["user"]
+gh gloss glossary get --glossary "$maintenance_glossary" --json atom user
+# Expected stdout: {"kind":"noun","meaning":"Person using the product."}
 
 # Revise the complete entry while keeping its ID stable.
-gh gloss glossary update --glossary "$maintenance_glossary" atom user <<'YAML'
-kind: noun
-meaning: Person with access to the product.
-YAML
+gh gloss glossary update --glossary "$maintenance_glossary" --input-format json atom user <<'JSON'
+{"kind":"noun","meaning":"Person with access to the product."}
+JSON
 
 # Remove an unreferenced entry and validate the resulting glossary.
 gh gloss glossary delete --glossary "$maintenance_glossary" atom user

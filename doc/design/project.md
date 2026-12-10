@@ -38,7 +38,7 @@ open_decisions:
     status: Open
     question: Which maintenance interface best serves maintainers and agents reviewing a shared glossary?
     candidates:
-      - Use the single-entry YAML commands illustrated in cli.sh.
+      - Use the single-entry commands illustrated in cli.sh with YAML or JSON payloads and YAML storage.
       - Prefer direct YAML edits with validation or add a reviewable multi-entry change workflow for coordinated edits.
     evaluate:
       - Compare full replacement with patching when metadata must be preserved.
@@ -321,6 +321,10 @@ embedding_trial:
 | glossary | Replace the fields while preserving the ID. Reject an invalid result without changing the file. | glossary-update | gh gloss glossary update atom user | proposed | Supply the complete replacement mapping on stdin. |
 | glossary | Remove the atom and keep the other entries. | glossary-delete | gh gloss glossary delete atom user | proposed | No other entry refers to the atom. |
 | glossary | Exit 1 and identify the dependent entry. Leave the file intact. | glossary-delete-referenced | gh gloss glossary delete atom user | proposed | An expression in the glossary refers to the atom. |
+| glossary | Replace the entry and persist the glossary as YAML. | glossary-update-json | gh gloss glossary update --input-format json atom user | proposed | Supply one JSON object with the complete entry fields on stdin. |
+| glossary | Exit 2 with a diagnostic and preserve the glossary file. | glossary-json-invalid | gh gloss glossary create --input-format json atom user | proposed | Supply malformed JSON or more than one object. |
+| glossary | Print one JSON object containing the entry fields. | glossary-get-json | gh gloss glossary get --json atom user | proposed | The requested entry exists. |
+| glossary | Print an empty JSON array. | glossary-list-json | gh gloss glossary list --json atom | proposed | The selected glossary has no atoms. |
 
 #### Concept aliases and precedence
 
@@ -437,7 +441,9 @@ maintenance:
   status: Proposed. See cli.sh for a candidate command surface.
   entry_identity: Each entry is addressed by its kind and existing case-sensitive ID.
   read_scope: Maintainers can inspect all records in the selected file, including scoped and deprecated entries.
-  candidate_input: Create and update consume one entry mapping from stdin. Update replaces its fields and preserves the ID.
+  storage: The selected glossary file always uses YAML, regardless of the CLI payload format.
+  candidate_input: Create and update read one entry mapping from stdin. Use --input-format json for a JSON object. YAML is the default and may be selected with --input-format yaml. Update replaces the fields and preserves the ID.
+  candidate_output: Get emits an entry mapping and list emits one ID per line by default. Use --json for an entry object or an array of IDs. Successful mutations leave stdout empty.
   invariants:
     - Preserve unrelated entries. Creating a duplicate or updating a missing entry fails.
     - Validate the resulting document before publishing the edit. A rejected edit leaves the original file intact.
@@ -479,6 +485,12 @@ first_milestone:
       0: Success.
       1: Glossary or lookup failure, including an unresolvable batch item.
       2: Invalid invocation or malformed batch input, including a non-string array item.
+
+proposed_glossary_maintenance:
+  input: Create and update with --input-format json accept exactly one JSON object on stdin. The positional kind and ID identify the entry. The object contains only its fields.
+  output: Get with --json emits the entry fields as one JSON object. List with --json emits a lexically sorted array of IDs for the selected kind or an empty array when there are no matches.
+  parity: JSON and YAML inputs use the same entry fields, validation and reference checks. The glossary file remains YAML.
+  errors: Return exit 2 for invalid JSON syntax, duplicate object keys, a non-object root or extra input after the object. Return exit 1 if the edit violates the glossary contract. Write diagnostics to stderr, leave stdout empty and preserve the file on failure.
 
 later_semantic_trial:
   proposed_command: gh gloss search --semantic --json
@@ -701,12 +713,16 @@ YAML
 gh gloss glossary list --glossary "$maintenance_glossary" atom
 # Expected stdout: user
 gh gloss glossary get --glossary "$maintenance_glossary" atom user
+# JSON output for scripts uses the same glossary file.
+gh gloss glossary list --glossary "$maintenance_glossary" --json atom
+# Expected stdout: ["user"]
+gh gloss glossary get --glossary "$maintenance_glossary" --json atom user
+# Expected stdout: {"kind":"noun","meaning":"Person using the product."}
 
 # Revise the complete entry while keeping its ID stable.
-gh gloss glossary update --glossary "$maintenance_glossary" atom user <<'YAML'
-kind: noun
-meaning: Person with access to the product.
-YAML
+gh gloss glossary update --glossary "$maintenance_glossary" --input-format json atom user <<'JSON'
+{"kind":"noun","meaning":"Person with access to the product."}
+JSON
 
 # Remove an unreferenced entry and validate the resulting glossary.
 gh gloss glossary delete --glossary "$maintenance_glossary" atom user
@@ -929,6 +945,50 @@ export const semanticSearch: SemanticSearchSketch = {
     { expression_id: "fetch_current_user", similarity: 0.81 },
   ],
 };
+
+// Proposed glossary maintenance payloads. Kind and ID are positional arguments.
+type EntryMetadata = { meaning: string; deprecated?: boolean };
+
+type EntryScope = (
+  | { global: true; projects?: never }
+  | { global?: never; projects?: string[] }
+) & { topics?: string[] };
+
+export type GlossaryEntriesByKind = {
+  atom: EntryMetadata & EntryScope & {
+    kind: "verb" | "noun" | "adjective" | "qualifier";
+  };
+  compound: EntryMetadata & { parts: string[] };
+  expression: EntryMetadata & {
+    parts: string[];
+    pattern: string[];
+    allowed_surfaces: ("ts:function" | "api:route" | "sql:column")[];
+  };
+  concept: EntryMetadata & EntryScope & {
+    aliases?: string[];
+    preferred_expressions?: string[];
+  };
+};
+
+export type GlossaryEntryPayload<K extends keyof GlossaryEntriesByKind> =
+  GlossaryEntriesByKind[K];
+export type GlossaryListResult = string[];
+
+// gh gloss glossary update --input-format json atom user
+export const updateUserAtom: GlossaryEntryPayload<"atom"> = {
+  kind: "noun",
+  meaning: "Person with access to the product.",
+};
+
+// gh gloss glossary get --json atom user (before the update)
+export const readUserAtom: GlossaryEntryPayload<"atom"> = {
+  kind: "noun",
+  meaning: "Person using the product.",
+};
+
+// gh gloss glossary list --json atom
+export const listUserAtoms: GlossaryListResult = ["user"];
+export const emptyAtomList: GlossaryListResult = [];
 ```
 
 #### Project scope fields on draft glossary entries
