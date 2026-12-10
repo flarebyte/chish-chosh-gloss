@@ -26,7 +26,7 @@ first_milestone:
       1: Glossary or lookup failure, including an unresolvable batch item.
       2: Invalid invocation or malformed batch input, including a non-string array item.
 
-proposed_glossary_maintenance:
+glossary_maintenance:
   input: Create and update with --input-format json accept exactly one JSON object on stdin. The positional kind and ID identify the entry. The object contains only its fields.
   output: Get with --json emits the entry fields as one JSON object. List with --json emits a lexically sorted array of IDs for the selected kind or an empty array when there are no matches.
   parity: JSON and YAML inputs use the same entry fields, validation and reference checks. The glossary file remains YAML.

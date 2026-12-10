@@ -11,14 +11,19 @@ first_milestone: Local glossary GitHub CLI extension
 
 first_milestone_scope: >-
   Build a Go extension and verify gh chish-chosh-gloss and its gh gloss alias on Apple Silicon macOS.
-  Support all invocations in cli.sh against a local YAML glossary. Include project selection
+  Support the first-milestone examples in cli.sh against a local YAML glossary. Include project selection
   from the working directory, the explicit project override, and visibility for atoms and
   concepts. Provide concise, explicit and JSON advice, multi-surface generation, batch advice,
   concept resolution and explanation with optional topic filtering, glossary counts, lexical
   search with deprecation filtering, and whole-glossary validation.
+  Advice uses eligible curated expressions and reports a diagnostic when there is no match.
+
+maintenance_baseline: >-
+  The single-entry maintenance commands and whole-file validation are implemented. Maintainers
+  can also edit YAML directly and run validate. See the maintenance examples in cli.sh.
 
 verification: >-
-  Use cli-usecases.csv for normal and edge cases for every invocation. Use acceptance.csv
+  Use the corresponding normal and edge cases in cli-usecases.csv. Use acceptance.csv
   for cross-cutting behavior, including invalid references, exact advice, project overrides,
   and visibility. Verify with CLI subprocesses and Ollama unavailable. The proposed starting
   convention is one glossary.yaml in the working directory or an explicit --glossary path.
@@ -27,7 +32,8 @@ later_milestones: >-
   Evaluate embedding-assisted search against the lexical baseline. Consider a semantic
   fallback for unresolved phrases after defining ranking, confidence and failure behavior.
   Semantic retrieval suggests existing glossary entries and applies the same visibility,
-  validation and rendering rules as the local CLI.
+  validation and rendering rules as the local CLI. Evaluate opt-in local dictionary composition
+  separately under the glossary coverage decision.
 ```
 
 #### Open decisions
@@ -36,14 +42,9 @@ later_milestones: >-
 open_decisions:
   - id: glossary-maintenance-interface
     status: Open
-    question: Which maintenance interface best serves maintainers and agents reviewing a shared glossary?
-    candidates:
-      - Use the single-entry commands illustrated in cli.sh with YAML or JSON payloads and YAML storage.
-      - Prefer direct YAML edits with validation or add a reviewable multi-entry change workflow for coordinated edits.
-    evaluate:
-      - Compare full replacement with patching when metadata must be preserved.
-      - Decide whether one invocation can rename an ID or update several dependent entries together.
-      - Decide when to prefer deprecation and whether destructive edits need a preview in interactive workflows.
+    current_workflow: Use single-entry commands for individual changes or edit YAML and run validate for coordinated changes.
+    question: Do maintainers encounter enough friction with coordinated edits to need a dedicated CLI workflow?
+    revisit_when: Maintainers report repeated problems reviewing or validating changes across dependent entries.
 ```
 
 #### Glossary behavior and scope
@@ -71,12 +72,17 @@ glossary_behavior: >-
   renderers turn a structured expression into names appropriate for functions, routes and
   database columns.
 
+curation: >-
+  Curate essential project terms and naming distinctions. The first advice milestone uses
+  eligible local glossary expressions and reports a no-match diagnostic for uncovered names.
+  The glossary coverage decision describes the later opt-in composition pilot.
+
 project_scope:
   - >-
-    On each command, use the current working directory’s basename as the default project ID. For
+    For commands that filter by project, use the current working directory’s basename as the default project ID. For
     example, running in /work/chish-chosh-gloss selects chish-chosh-gloss. An explicit --project
-    <id> overrides that selection. Compare IDs exactly and case-sensitively. Commands select one
-    active project per invocation. Entries can belong to several projects.
+    <id> overrides that selection. Compare IDs exactly and case-sensitively. Each filtering
+    command selects one active project per invocation. Entries can belong to several projects.
   - >-
     Maintainers can add projects: [chish-chosh-gloss, another-project] or global: true directly
     to an existing atom or concept. A declaration may use either a nonempty list of unique,
@@ -168,7 +174,7 @@ topics:
 shared_steps:
   load_glossary: Read and parse the selected glossary using the agreed discovery rules.
   visible_entries: Select the active project and apply project scope before lookup. Apply any supported topic filter before ranking.
-  exact_advice: Tokenize in the given order, match glossary patterns, and validate allowed surfaces. On no exact expression match resolve a concept ID or alias and select its first eligible preferred expression.
+  exact_advice: Tokenize in the given order, match glossary patterns, and validate allowed surfaces. On no exact expression match resolve a visible concept ID or alias and select its first eligible preferred expression. Report a no-match diagnostic if neither path yields an eligible expression.
   alias_lookup: Try an exact visible concept ID before a normalized alias. Return a unique match, report ambiguity, or report no match.
   semantic_lookup: If enabled for the command, embed the query and compare only with cached vectors for eligible entries. Return ranked glossary candidates. Return an empty result when no eligible match reaches the threshold. For an unavailable backend report a diagnostic and fail the explicit semantic request.
   output: Render command results from glossary data. Keep machine-readable stdout separate from diagnostics.
@@ -196,11 +202,11 @@ flows:
 
   generate-surfaces:
     steps:
-      - Resolve the source expression and validate each requested target.
-      - Render the same expression through each eligible surface renderer.
-      - Report any target that cannot be rendered.
+      - Select one expression eligible for every requested target.
+      - Render the same expression for each target and emit all variants together.
+      - If a target is ineligible, identify it on stderr and leave stdout empty.
     embeddings: Overkill. This command maps a known expression across surfaces.
-    feasibility: Requires a renderer for each target and a decision on partial output.
+    feasibility: Requires a renderer for each target and validation of all targets before writing output.
 
   resolve-alias:
     steps:
@@ -315,16 +321,16 @@ embedding_trial:
 | glossary.topics | Return no visible tooling match and omit both concepts from alternatives. | resolve-topic-edge | gh gloss resolve "runner" --topic tooling | edge | With the normal setup unless specified: Run from a project where the tooling concept is restricted but the product concept remains visible. |
 | glossary.topics | Show its definition. | explain-topic | gh gloss explain task_runner --topic tooling | normal | The visible task_runner concept is tagged tooling. |
 | glossary.topics | Return no visible match under product and omit the tooling definition. | explain-topic-edge | gh gloss explain task_runner --topic tooling | edge | With the normal setup unless specified: Run with --topic product instead of --topic tooling. |
-| glossary | Store the entry under atoms.user. Report a duplicate ID without replacing the entry. | glossary-create | gh gloss glossary create atom user | proposed | Supply an entry mapping on stdin and use a scratch glossary. |
-| glossary | Print the atom IDs including scoped and deprecated entries. | glossary-list | gh gloss glossary list atom | proposed | The glossary contains atoms scoped to several projects. |
-| glossary | Print its entry mapping as YAML. Report an absent ID on stderr. | glossary-get | gh gloss glossary get atom user | proposed | The glossary contains an atom with the exact ID user. |
-| glossary | Replace the fields while preserving the ID. Reject an invalid result without changing the file. | glossary-update | gh gloss glossary update atom user | proposed | Supply the complete replacement mapping on stdin. |
-| glossary | Remove the atom and keep the other entries. | glossary-delete | gh gloss glossary delete atom user | proposed | No other entry refers to the atom. |
-| glossary | Exit 1 and identify the dependent entry. Leave the file intact. | glossary-delete-referenced | gh gloss glossary delete atom user | proposed | An expression in the glossary refers to the atom. |
-| glossary | Replace the entry and persist the glossary as YAML. | glossary-update-json | gh gloss glossary update --input-format json atom user | proposed | Supply one JSON object with the complete entry fields on stdin. |
-| glossary | Exit 2 with a diagnostic and preserve the glossary file. | glossary-json-invalid | gh gloss glossary create --input-format json atom user | proposed | Supply malformed JSON or more than one object. |
-| glossary | Print one JSON object containing the entry fields. | glossary-get-json | gh gloss glossary get --json atom user | proposed | The requested entry exists. |
-| glossary | Print an empty JSON array. | glossary-list-json | gh gloss glossary list --json atom | proposed | The selected glossary has no atoms. |
+| glossary | Store the entry under atoms.user. Report a duplicate ID without replacing the entry. | glossary-create | gh gloss glossary create atom user | normal | Supply an entry mapping on stdin and use a scratch glossary. |
+| glossary | Print the atom IDs including scoped and deprecated entries. | glossary-list | gh gloss glossary list atom | normal | The glossary contains atoms scoped to several projects. |
+| glossary | Print its entry mapping as YAML. Report an absent ID on stderr. | glossary-get | gh gloss glossary get atom user | normal | The glossary contains an atom with the exact ID user. |
+| glossary | Replace the fields while preserving the ID. Reject an invalid result without changing the file. | glossary-update | gh gloss glossary update atom user | normal | Supply the complete replacement mapping on stdin. |
+| glossary | Remove the atom and keep the other entries. | glossary-delete | gh gloss glossary delete atom user | normal | No other entry refers to the atom. |
+| glossary | Exit 1 and identify the dependent entry. Leave the file intact. | glossary-delete-referenced | gh gloss glossary delete atom user | edge | An expression in the glossary refers to the atom. |
+| glossary | Replace the entry and persist the glossary as YAML. | glossary-update-json | gh gloss glossary update --input-format json atom user | normal | Supply one JSON object with the complete entry fields on stdin. |
+| glossary | Exit 2 with a diagnostic and preserve the glossary file. | glossary-json-invalid | gh gloss glossary create --input-format json atom user | edge | Supply malformed JSON or more than one object. |
+| glossary | Print one JSON object containing the entry fields. | glossary-get-json | gh gloss glossary get --json atom user | normal | The requested entry exists. |
+| glossary | Print an empty JSON array. | glossary-list-json | gh gloss glossary list --json atom | normal | The selected glossary has no atoms. |
 
 #### Concept aliases and precedence
 
@@ -400,10 +406,10 @@ discovery:
   override: --glossary <path>
   rules:
     - Load one file. Resolve a relative override against the invocation directory.
-    - Use the invocation directory basename as the active project unless --project supplies an ID.
+    - For project-filtered commands, use the invocation directory basename as the active project unless --project supplies an ID.
     - Selecting a glossary file leaves the active project unchanged.
     - Nested directories use the same rule. Use explicit flags when the glossary or project lives elsewhere.
-    - A missing file fails with a diagnostic naming the attempted path.
+    - A missing file fails with a diagnostic naming the attempted path. The first successful glossary create can initialize it.
 
 schema:
   document: One YAML document containing a mapping.
@@ -438,12 +444,12 @@ diagnostics:
     2: Invalid command usage, such as an unknown flag or a missing required argument.
 
 maintenance:
-  status: Proposed. See cli.sh for a candidate command surface.
+  status: Implemented single-entry maintenance. See cli.sh for examples.
   entry_identity: Each entry is addressed by its kind and existing case-sensitive ID.
   read_scope: Maintainers can inspect all records in the selected file, including scoped and deprecated entries.
   storage: The selected glossary file always uses YAML, regardless of the CLI payload format.
-  candidate_input: Create and update read one entry mapping from stdin. Use --input-format json for a JSON object. YAML is the default and may be selected with --input-format yaml. Update replaces the fields and preserves the ID.
-  candidate_output: Get emits an entry mapping and list emits one ID per line by default. Use --json for an entry object or an array of IDs. Successful mutations leave stdout empty.
+  input: Create and update read one entry mapping from stdin. Use --input-format json for a JSON object. YAML is the default and may be selected with --input-format yaml. Update replaces the fields and preserves the ID.
+  output: Get emits an entry mapping and list emits one ID per line by default. Use --json for an entry object or an array of IDs. Successful mutations leave stdout empty.
   invariants:
     - Preserve unrelated entries. Creating a duplicate or updating a missing entry fails.
     - Validate the resulting document before publishing the edit. A rejected edit leaves the original file intact.
@@ -486,7 +492,7 @@ first_milestone:
       1: Glossary or lookup failure, including an unresolvable batch item.
       2: Invalid invocation or malformed batch input, including a non-string array item.
 
-proposed_glossary_maintenance:
+glossary_maintenance:
   input: Create and update with --input-format json accept exactly one JSON object on stdin. The positional kind and ID identify the entry. The object contains only its fields.
   output: Get with --json emits the entry fields as one JSON object. List with --json emits a lexically sorted array of IDs for the selected kind or an empty array when there are no matches.
   parity: JSON and YAML inputs use the same entry fields, validation and reference checks. The glossary file remains YAML.
@@ -610,7 +616,7 @@ verification:
 | Find relevant glossary expressions for a phrase without an exact match | naming.semantic | Later | semantic | Developer |
 | Reuse a glossary across projects while controlling which atoms and concepts each project can see | glossary.scope | First milestone | scope | Glossary maintainer |
 | Resolve a phrase or explain a concept in a topic such as tooling | glossary.topics | First milestone | topic-lookup | Developer |
-| Add, inspect, revise and remove essential vocabulary in a selected glossary | glossary | Proposed | maintain | Glossary maintainer |
+| Add, inspect, revise and remove essential vocabulary in a selected glossary | glossary | Implemented | maintain | Glossary maintainer |
 
 ## Usage and draft contracts
 
@@ -640,7 +646,7 @@ atoms:
     meaning: "human-readable label for an entity"
 ```
 
-#### First milestone commands and proposed maintenance
+#### First milestone examples and implemented maintenance commands
 
 ```bash
 # First milestone command examples. Select a local glossary fixture before running them.
@@ -699,7 +705,7 @@ gh gloss resolve "runner" --topic tooling
 gh gloss explain task_runner --topic tooling
 # Expected definition: Tool that runs a project task.
 
-# Proposed maintenance workflow. Use an isolated fixture for these examples.
+# Implemented maintenance commands. These examples use an isolated fixture.
 maintenance_dir=$(mktemp -d)
 maintenance_glossary="$maintenance_dir/glossary.yaml"
 
@@ -946,12 +952,13 @@ export const semanticSearch: SemanticSearchSketch = {
   ],
 };
 
-// Proposed glossary maintenance payloads. Kind and ID are positional arguments.
+// Glossary maintenance payloads. Kind and ID are positional arguments.
 type EntryMetadata = { meaning: string; deprecated?: boolean };
 
+// Runtime validation also requires project IDs to be unique and nonblank.
 type EntryScope = (
   | { global: true; projects?: never }
-  | { global?: never; projects?: string[] }
+  | { global?: never; projects?: [string, ...string[]] }
 ) & { topics?: string[] };
 
 export type GlossaryEntriesByKind = {

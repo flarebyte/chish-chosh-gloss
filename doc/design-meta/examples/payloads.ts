@@ -49,12 +49,13 @@ export const semanticSearch: SemanticSearchSketch = {
   ],
 };
 
-// Proposed glossary maintenance payloads. Kind and ID are positional arguments.
+// Glossary maintenance payloads. Kind and ID are positional arguments.
 type EntryMetadata = { meaning: string; deprecated?: boolean };
 
+// Runtime validation also requires project IDs to be unique and nonblank.
 type EntryScope = (
   | { global: true; projects?: never }
-  | { global?: never; projects?: string[] }
+  | { global?: never; projects?: [string, ...string[]] }
 ) & { topics?: string[] };
 
 export type GlossaryEntriesByKind = {

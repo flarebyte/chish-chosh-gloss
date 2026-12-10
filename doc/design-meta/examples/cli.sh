@@ -54,7 +54,7 @@ gh gloss resolve "runner" --topic tooling
 gh gloss explain task_runner --topic tooling
 # Expected definition: Tool that runs a project task.
 
-# Proposed maintenance workflow. Use an isolated fixture for these examples.
+# Implemented maintenance commands. These examples use an isolated fixture.
 maintenance_dir=$(mktemp -d)
 maintenance_glossary="$maintenance_dir/glossary.yaml"
 
