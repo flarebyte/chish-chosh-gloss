@@ -1,5 +1,6 @@
 """Smoke tests for the Gloss executable."""
 
+import json
 from pathlib import Path
 import subprocess
 import tempfile
@@ -96,6 +97,65 @@ class CLITest(unittest.TestCase):
                     self.assertEqual(path.read_bytes(), original)
             result = self.invoke("validate", "--glossary", path)
             self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_glossary_json_round_trip_keeps_yaml_storage(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "glossary.yaml"
+
+            def glossary(action, *args, entry=None):
+                result = self.invoke(
+                    "glossary", action, "--glossary", path, *args, entry=entry
+                )
+                self.assertEqual(result.returncode, 0, result.stderr)
+                return result.stdout
+
+            atom = {"kind": "noun", "meaning": "123", "deprecated": False}
+            self.assertEqual(
+                glossary("create", "--input-format", "json", "atom", "user",
+                         entry=json.dumps(atom)),
+                "",
+            )
+            self.assertTrue(path.read_text().startswith("atoms:\n"))
+            self.assertEqual(json.loads(glossary("get", "--json", "atom", "user")), atom)
+            self.assertEqual(glossary("list", "--json", "concept"), "[]\n")
+            glossary("create", "--input-format", "yaml", "atom", "account",
+                     entry="kind: noun\nmeaning: A customer record\n")
+            self.assertEqual(json.loads(glossary("list", "--json", "atom")), ["account", "user"])
+            atom["meaning"] = "A person\nwith access"
+            atom["topics"] = ["product", "accounts"]
+            self.assertEqual(
+                glossary("update", "--input-format", "json", "atom", "user",
+                         entry=json.dumps(atom)),
+                "",
+            )
+            self.assertEqual(json.loads(glossary("get", "--json", "atom", "user")), atom)
+            self.assertEqual(glossary("list", "atom"), "account\nuser\n")
+
+    def test_rejected_json_glossary_updates_preserve_original_bytes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "glossary.yaml"
+            original = b"atoms:\n  user: {kind: noun, meaning: Person}\n"
+            path.write_bytes(original)
+            invalid_entries = (
+                (2, '{"kind":', "invalid JSON"),
+                (2, "kind: noun\nmeaning: Person", "invalid JSON"),
+                (2, "[]", "expected a JSON object"),
+                (2, "{} {}", "invalid JSON"),
+                (2, r'{"meaning":"One","meani\u006eg":"Two"}', "duplicate key"),
+                (2, '{"topics":[{"value": 1, "value": 2}]}', "duplicate key"),
+                (1, '{"kind":"noun","meaning":123}', "nonblank string"),
+                (1, '{"kind":"noun","meaning":"123","deprecated":"false"}', "invalid deprecated"),
+            )
+            for status, entry, message in invalid_entries:
+                with self.subTest(entry=entry):
+                    result = self.invoke(
+                        "glossary", "update", "--glossary", path,
+                        "--input-format", "json", "atom", "user", entry=entry
+                    )
+                    self.assertEqual(result.returncode, status, result.stderr)
+                    self.assertEqual(result.stdout, "")
+                    self.assertIn(message, result.stderr)
+                    self.assertEqual(path.read_bytes(), original)
 
     def test_root_help(self):
         for args in ((), ("--help",)):

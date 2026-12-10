@@ -1,6 +1,7 @@
 package glossary
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -12,7 +13,7 @@ import (
 )
 
 // Read validates the entire glossary and writes a list of IDs or one entry.
-func Read(path, category, id string, output io.Writer) error {
+func Read(path, category, id string, output io.Writer, jsonOutput bool) error {
 	file, err := os.Open(path)
 	if err != nil {
 		return err
@@ -31,13 +32,16 @@ func Read(path, category, id string, output io.Writer) error {
 	}
 	entries := field(root, category)
 	if id == "" {
-		var ids []string
+		ids := []string{}
 		if entries != nil {
 			for i := 0; i < len(entries.Content); i += 2 {
 				ids = append(ids, entries.Content[i].Value)
 			}
 		}
 		slices.Sort(ids)
+		if jsonOutput {
+			return json.NewEncoder(output).Encode(ids)
+		}
 		for _, id := range ids {
 			if _, err := fmt.Fprintln(output, id); err != nil {
 				return err
@@ -49,13 +53,28 @@ func Read(path, category, id string, output io.Writer) error {
 	if entry == nil {
 		return fmt.Errorf("%s.%s does not exist", category, id)
 	}
+	if jsonOutput {
+		var fields map[string]any
+		if err := entry.Decode(&fields); err != nil {
+			return err
+		}
+		return json.NewEncoder(output).Encode(fields)
+	}
 	return encode(output, entry)
 }
 
 // Change applies one mutation under a sibling lock and publishes only valid YAML.
-func Change(path, action, category, id string, input io.Reader) error {
+func Change(path, action, category, id string, input io.Reader, inputFormat string) error {
 	var replacement *yaml.Node
-	if action != "delete" {
+	switch {
+	case action == "delete":
+	case inputFormat == "json":
+		var err error
+		replacement, err = parseJSONEntry(input)
+		if err != nil {
+			return err
+		}
+	default:
 		document, err := parse(input)
 		if err != nil {
 			return fmt.Errorf("entry input: %w", err)

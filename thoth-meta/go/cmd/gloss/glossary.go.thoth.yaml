@@ -4,6 +4,7 @@ meta:
     - glossaryHelp
     - runGlossary
   import_files_list:
+    - errors
     - flag
     - fmt
     - github.com/flarebyte/gh-chish-chosh-gloss/internal/glossary

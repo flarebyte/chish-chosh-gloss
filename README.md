@@ -30,6 +30,8 @@ gh chish-chosh-gloss validate
 
 Add `--glossary PATH` after the action to select another file. `create` and `update` read the entry's YAML fields from stdin. `update` replaces the complete entry. Maintenance commands operate across project and topic scopes, including deprecated entries. Deletion fails if other entries still refer to the target.
 
+For scripts, pass `--input-format json` to `create` or `update` to read a JSON object from stdin. Use `get --json` for an entry object or `list --json` for an array of IDs. The glossary file is always YAML.
+
 ## Verify
 
 The CLI smoke tests use Python 3.11 or later.
