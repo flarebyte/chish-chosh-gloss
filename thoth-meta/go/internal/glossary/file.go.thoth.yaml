@@ -1,0 +1,16 @@
+locator: internal/glossary/file.go
+meta:
+  function_list:
+    - Change
+    - Read
+    - encode
+    - replace
+  import_files_list:
+    - errors
+    - fmt
+    - go.yaml.in/yaml/v3
+    - io
+    - os
+    - path/filepath
+    - slices
+  language: go

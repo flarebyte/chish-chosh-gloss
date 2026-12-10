@@ -25,14 +25,13 @@ var plannedCommands = []command{
 	{"explain", " <concept>", "Explain a glossary concept"},
 	{"stats", "", "Count visible glossary entries"},
 	{"search", " <query>", "Search the glossary"},
-	{"validate", "", "Validate the glossary"},
 }
 
 func main() {
-	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
+	os.Exit(run(os.Args[1:], os.Stdin, os.Stdout, os.Stderr))
 }
 
-func run(args []string, stdout, stderr io.Writer) int {
+func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	if len(args) == 0 {
 		printHelp(stdout)
 		return 0
@@ -46,6 +45,16 @@ func run(args []string, stdout, stderr io.Writer) int {
 			fmt.Fprintf(stdout, "%s %s\n", invocation, gloss.Version())
 			return 0
 		}
+	}
+	switch args[0] {
+	case "glossary":
+		if len(args) == 1 || args[1] == "--help" || args[1] == "-h" {
+			glossaryHelp(stdout)
+			return 0
+		}
+		return runGlossary(args[1], args[2:], stdin, stdout, stderr)
+	case "validate":
+		return runGlossary("validate", args[1:], stdin, stdout, stderr)
 	}
 	for _, planned := range plannedCommands {
 		if args[0] != planned.name {
@@ -63,7 +72,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 }
 
 func printHelp(w io.Writer) {
-	fmt.Fprintf(w, "Look up terminology and naming advice in a local glossary.\n\nUsage:\n  %s [command]\n\nPlanned commands:\n", invocation)
+	fmt.Fprintf(w, "Maintain project terminology in a local glossary.\n\nUsage:\n  %s [command]\n\nCommands:\n  glossary       Create, list, read, update and delete entries\n  validate       Validate the glossary\n\nPlanned commands:\n", invocation)
 	for _, planned := range plannedCommands {
 		fmt.Fprintf(w, "  %-13s %s\n", planned.name, planned.description)
 	}

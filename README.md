@@ -1,6 +1,6 @@
 # gh-chish-chosh-gloss
 
-Chish Chosh Gloss is a GitHub CLI extension for working with structured glossaries. This scaffold provides the command entry point, help, and version output. See the [project design](./doc/design/project.md) for the planned glossary commands.
+Chish Chosh Gloss is a GitHub CLI extension for maintaining structured glossaries. See the [project design](./doc/design/project.md) for planned naming advice and terminology lookup.
 
 ## Build and install locally
 
@@ -14,6 +14,21 @@ gh chish-chosh-gloss --version
 ```
 
 To use the shorter command from the project design, run `gh alias set gloss chish-chosh-gloss`.
+
+## Maintain a glossary
+
+Gloss defaults to `./glossary.yaml`. The first `create` initializes the file. Entry kinds are `atom`, `compound`, `expression`, and `concept`.
+
+```sh
+printf 'kind: noun\nmeaning: Person using the product\n' | gh chish-chosh-gloss glossary create atom user
+gh chish-chosh-gloss glossary list atom
+gh chish-chosh-gloss glossary get atom user
+printf 'kind: noun\nmeaning: Person with an account\n' | gh chish-chosh-gloss glossary update atom user
+gh chish-chosh-gloss glossary delete atom user
+gh chish-chosh-gloss validate
+```
+
+Add `--glossary PATH` after the action to select another file. `create` and `update` read the entry's YAML fields from stdin. `update` replaces the complete entry. Maintenance commands operate across project and topic scopes, including deprecated entries. Deletion fails if other entries still refer to the target.
 
 ## Verify
 

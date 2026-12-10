@@ -1,0 +1,21 @@
+locator: internal/glossary/document.go
+meta:
+  function_list:
+    - Category
+    - checkStructure
+    - field
+    - fieldIndex
+    - isText
+    - keyNode
+    - mappingNode
+    - parse
+    - validID
+  import_files_list:
+    - errors
+    - fmt
+    - go.yaml.in/yaml/v3
+    - io
+    - slices
+    - strings
+    - unicode
+  language: go

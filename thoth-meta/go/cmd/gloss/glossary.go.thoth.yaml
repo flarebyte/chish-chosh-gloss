@@ -1,0 +1,13 @@
+locator: cmd/gloss/glossary.go
+meta:
+  function_list:
+    - glossaryHelp
+    - runGlossary
+  import_files_list:
+    - flag
+    - fmt
+    - github.com/flarebyte/gh-chish-chosh-gloss/internal/glossary
+    - io
+    - strings
+    - unicode
+  language: go
