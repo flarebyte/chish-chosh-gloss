@@ -1,0 +1,17 @@
+locator: cmd/gloss/lookup.go
+meta:
+  function_list:
+    - parseLookupOptions
+    - runLookup
+    - writeLookup
+  import_files_list:
+    - errors
+    - flag
+    - fmt
+    - github.com/flarebyte/gh-chish-chosh-gloss/internal/glossary
+    - io
+    - os
+    - path/filepath
+    - strings
+    - unicode
+  language: go

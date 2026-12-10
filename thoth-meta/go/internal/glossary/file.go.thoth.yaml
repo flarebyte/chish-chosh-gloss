@@ -4,6 +4,7 @@ meta:
     - Change
     - Read
     - encode
+    - loadValidated
     - replace
   import_files_list:
     - encoding/json

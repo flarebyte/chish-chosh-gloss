@@ -12,19 +12,27 @@ import (
 	"go.yaml.in/yaml/v3"
 )
 
-// Read validates the entire glossary and writes a list of IDs or one entry.
-func Read(path, category, id string, output io.Writer, jsonOutput bool) error {
+func loadValidated(path string) (*yaml.Node, error) {
 	file, err := os.Open(path)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	defer file.Close()
 	document, err := parse(file)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	root := document.Content[0]
 	if err := validate(root); err != nil {
+		return nil, err
+	}
+	return root, nil
+}
+
+// Read validates the entire glossary and writes a list of IDs or one entry.
+func Read(path, category, id string, output io.Writer, jsonOutput bool) error {
+	root, err := loadValidated(path)
+	if err != nil {
 		return err
 	}
 	if category == "" {

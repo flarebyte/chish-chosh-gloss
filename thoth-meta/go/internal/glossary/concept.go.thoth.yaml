@@ -1,0 +1,13 @@
+locator: internal/glossary/concept.go
+meta:
+  function_list:
+    - matchesTopic
+    - normalizePhrase
+  import_files_list:
+    - errors
+    - go.yaml.in/yaml/v3
+    - strings
+  language: go
+  method_list:
+    - viewExplain
+    - viewResolve

@@ -1,6 +1,6 @@
 # gh-chish-chosh-gloss
 
-Chish Chosh Gloss is a GitHub CLI extension for maintaining structured glossaries. See the [project design](./doc/design/project.md) for planned naming advice and terminology lookup.
+Chish Chosh Gloss is a GitHub CLI extension for maintaining structured glossaries and looking up project terminology. See the [project design](./doc/design/project.md) for planned naming advice.
 
 ## Build and install locally
 
@@ -31,6 +31,15 @@ gh chish-chosh-gloss validate
 Add `--glossary PATH` after the action to select another file. `create` and `update` read the entry's YAML fields from stdin. `update` replaces the complete entry. Maintenance commands operate across project and topic scopes, including deprecated entries. Deletion fails if other entries still refer to the target.
 
 For scripts, pass `--input-format json` to `create` or `update` to read a JSON object from stdin. Use `get --json` for an entry object or `list --json` for an array of IDs. The glossary file is always YAML.
+
+## Look up a concept
+
+`resolve` returns a concept ID for a visible exact ID or a unique alias. `explain` takes the exact ID and shows the definition and visible preferred expressions. Both use the current directory's name as the project ID unless you pass `--project`. Use `--topic` to narrow either command to one topic.
+
+```sh
+gh chish-chosh-gloss resolve 'authenticated user' --glossary e2e/fixtures/scoped-glossary.yaml
+gh chish-chosh-gloss explain task_runner --glossary e2e/fixtures/scoped-glossary.yaml --project toolbox --topic tooling
+```
 
 ## Verify
 

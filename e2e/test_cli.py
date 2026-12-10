@@ -157,6 +157,78 @@ class CLITest(unittest.TestCase):
                     self.assertIn(message, result.stderr)
                     self.assertEqual(path.read_bytes(), original)
 
+    def test_lookup_project_and_topic(self):
+        fixture = ROOT / "e2e" / "fixtures" / "scoped-glossary.yaml"
+        with tempfile.TemporaryDirectory() as directory:
+            project = Path(directory) / "toolbox"
+            project.mkdir()
+            (project / "glossary.yaml").write_bytes(fixture.read_bytes())
+            child = project / "child"
+            child.mkdir()
+
+            def lookup(*args, status=0, cwd=project):
+                result = self.invoke(*args, cwd=cwd)
+                self.assertEqual(result.returncode, status, result.stderr)
+                if status:
+                    self.assertEqual(result.stdout, "")
+                else:
+                    self.assertEqual(result.stderr, "")
+                return result
+
+            self.assertEqual(lookup("resolve", "  Authenticated  USER ").stdout, "current_user\n")
+            self.assertEqual(
+                lookup("resolve", "runner", "--topic", "tooling").stdout, "task_runner\n"
+            )
+            self.assertIn(
+                "Tool that runs a project task.",
+                lookup("explain", "task_runner", "--topic", "tooling").stdout,
+            )
+            self.assertIn("ambiguous", lookup("resolve", "runner", status=1).stderr)
+            self.assertIn("glossary.yaml", lookup("resolve", "runner", status=1, cwd=child).stderr)
+            result = lookup(
+                "resolve", "runner", "--glossary", "../glossary.yaml", "--topic", "tooling",
+                status=1, cwd=child,
+            )
+            self.assertIn("no visible concept", result.stderr)
+            self.assertNotIn("task_runner", result.stderr)
+            self.assertEqual(
+                lookup(
+                    "resolve", "--project=toolbox", "runner", "--glossary=../glossary.yaml",
+                    "--topic=tooling", cwd=child,
+                ).stdout,
+                "task_runner\n",
+            )
+            visible = lookup("explain", "current_user").stdout
+            self.assertIn("User in the active session", visible)
+            limited = lookup("explain", "current_user", "--project", "other").stdout
+            self.assertNotIn("User in the active session", limited)
+            self.assertLess(limited.index("member:"), limited.index("user: A user"))
+            lookup("explain", "current_user", "--topic", "tooling", status=1)
+            lookup("explain", "authenticated user", status=1)
+
+            with (project / "glossary.yaml").open("a", encoding="utf-8") as glossary:
+                glossary.write(
+                    "  invalid:\n    meaning: Out-of-project entry\n"
+                    "    projects: [other]\n    preferred_expressions: [absent]\n"
+                )
+            for args in (("validate",), ("resolve", "current_user")):
+                self.assertIn("unknown expression", lookup(*args, status=1).stderr)
+
+    def test_lookup_invalid_usage(self):
+        for args in (
+            ("resolve",),
+            ("resolve", "one", "two"),
+            ("resolve", "runner", "--topic", "tooling", "--topic=product"),
+            ("resolve", "--project", "--topic", "product", "runner"),
+            ("explain", "runner", "--unknown"),
+            ("explain", "--topic=", "runner"),
+        ):
+            with self.subTest(args=args):
+                result = self.invoke(*args)
+                self.assertEqual(result.returncode, 2, result.stderr)
+                self.assertEqual(result.stdout, "")
+                self.assertTrue(result.stderr)
+
     def test_root_help(self):
         for args in ((), ("--help",)):
             with self.subTest(args=args):

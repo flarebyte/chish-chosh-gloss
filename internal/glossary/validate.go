@@ -3,7 +3,6 @@ package glossary
 import (
 	"fmt"
 	"slices"
-	"strings"
 
 	"go.yaml.in/yaml/v3"
 )
@@ -115,7 +114,7 @@ func validateList(root *yaml.Node, category, name string, list *yaml.Node) error
 				return fmt.Errorf("unknown surface %q", value)
 			}
 		case "aliases":
-			value = strings.ToLower(strings.Join(strings.Fields(value), " "))
+			value = normalizePhrase(value)
 		case "projects", "topics":
 			if !validID(value) {
 				return fmt.Errorf("invalid ID %q", value)
