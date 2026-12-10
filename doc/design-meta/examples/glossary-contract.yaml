@@ -42,6 +42,17 @@ diagnostics:
     1: Glossary load or validation failure, or a command that cannot produce its required result.
     2: Invalid command usage, such as an unknown flag or a missing required argument.
 
+maintenance:
+  status: Proposed. See cli.sh for a candidate command surface.
+  entry_identity: Each entry is addressed by its kind and existing case-sensitive ID.
+  read_scope: Maintainers can inspect all records in the selected file, including scoped and deprecated entries.
+  candidate_input: Create and update consume one entry mapping from stdin. Update replaces its fields and preserves the ID.
+  invariants:
+    - Preserve unrelated entries. Creating a duplicate or updating a missing entry fails.
+    - Validate the resulting document before publishing the edit. A rejected edit leaves the original file intact.
+    - Reject removal while any surviving glossary entry refers to the target. Report the reference and let the maintainer decide how to resolve it.
+    - Maintainers can mark a term deprecated when it needs to remain available for review or migration.
+
 deferred:
   - Multiple glossary sources and merge precedence.
   - Parent-directory discovery and project-root detection.

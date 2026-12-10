@@ -33,7 +33,17 @@ later_milestones: >-
 #### Open decisions
 
 ```yaml
-open_decisions: []
+open_decisions:
+  - id: glossary-maintenance-interface
+    status: Open
+    question: Which maintenance interface best serves maintainers and agents reviewing a shared glossary?
+    candidates:
+      - Use the single-entry YAML commands illustrated in cli.sh.
+      - Prefer direct YAML edits with validation or add a reviewable multi-entry change workflow for coordinated edits.
+    evaluate:
+      - Compare full replacement with patching when metadata must be preserved.
+      - Decide whether one invocation can rename an ID or update several dependent entries together.
+      - Decide when to prefer deprecation and whether destructive edits need a preview in interactive workflows.
 ```
 
 #### Glossary behavior and scope
@@ -305,6 +315,12 @@ embedding_trial:
 | glossary.topics | Return no visible tooling match and omit both concepts from alternatives. | resolve-topic-edge | gh gloss resolve "runner" --topic tooling | edge | With the normal setup unless specified: Run from a project where the tooling concept is restricted but the product concept remains visible. |
 | glossary.topics | Show its definition. | explain-topic | gh gloss explain task_runner --topic tooling | normal | The visible task_runner concept is tagged tooling. |
 | glossary.topics | Return no visible match under product and omit the tooling definition. | explain-topic-edge | gh gloss explain task_runner --topic tooling | edge | With the normal setup unless specified: Run with --topic product instead of --topic tooling. |
+| glossary | Store the entry under atoms.user. Report a duplicate ID without replacing the entry. | glossary-create | gh gloss glossary create atom user | proposed | Supply an entry mapping on stdin and use a scratch glossary. |
+| glossary | Print the atom IDs including scoped and deprecated entries. | glossary-list | gh gloss glossary list atom | proposed | The glossary contains atoms scoped to several projects. |
+| glossary | Print its entry mapping as YAML. Report an absent ID on stderr. | glossary-get | gh gloss glossary get atom user | proposed | The glossary contains an atom with the exact ID user. |
+| glossary | Replace the fields while preserving the ID. Reject an invalid result without changing the file. | glossary-update | gh gloss glossary update atom user | proposed | Supply the complete replacement mapping on stdin. |
+| glossary | Remove the atom and keep the other entries. | glossary-delete | gh gloss glossary delete atom user | proposed | No other entry refers to the atom. |
+| glossary | Exit 1 and identify the dependent entry. Leave the file intact. | glossary-delete-referenced | gh gloss glossary delete atom user | proposed | An expression in the glossary refers to the atom. |
 
 #### Concept aliases and precedence
 
@@ -416,6 +432,17 @@ diagnostics:
     0: Successful command, including a search with zero matches.
     1: Glossary load or validation failure, or a command that cannot produce its required result.
     2: Invalid command usage, such as an unknown flag or a missing required argument.
+
+maintenance:
+  status: Proposed. See cli.sh for a candidate command surface.
+  entry_identity: Each entry is addressed by its kind and existing case-sensitive ID.
+  read_scope: Maintainers can inspect all records in the selected file, including scoped and deprecated entries.
+  candidate_input: Create and update consume one entry mapping from stdin. Update replaces its fields and preserves the ID.
+  invariants:
+    - Preserve unrelated entries. Creating a duplicate or updating a missing entry fails.
+    - Validate the resulting document before publishing the edit. A rejected edit leaves the original file intact.
+    - Reject removal while any surviving glossary entry refers to the target. Report the reference and let the maintainer decide how to resolve it.
+    - Maintainers can mark a term deprecated when it needs to remain available for review or migration.
 
 deferred:
   - Multiple glossary sources and merge precedence.
@@ -571,6 +598,7 @@ verification:
 | Find relevant glossary expressions for a phrase without an exact match | naming.semantic | Later | semantic | Developer |
 | Reuse a glossary across projects while controlling which atoms and concepts each project can see | glossary.scope | First milestone | scope | Glossary maintainer |
 | Resolve a phrase or explain a concept in a topic such as tooling | glossary.topics | First milestone | topic-lookup | Developer |
+| Add, inspect, revise and remove essential vocabulary in a selected glossary | glossary | Proposed | maintain | Glossary maintainer |
 
 ## Usage and draft contracts
 
@@ -600,7 +628,7 @@ atoms:
     meaning: "human-readable label for an entity"
 ```
 
-#### First milestone CLI commands
+#### First milestone commands and proposed maintenance
 
 ```bash
 # First milestone command examples. Select a local glossary fixture before running them.
@@ -658,6 +686,32 @@ gh gloss resolve "runner" --topic tooling
 # Expected match: task_runner
 gh gloss explain task_runner --topic tooling
 # Expected definition: Tool that runs a project task.
+
+# Proposed maintenance workflow. Use an isolated fixture for these examples.
+maintenance_dir=$(mktemp -d)
+maintenance_glossary="$maintenance_dir/glossary.yaml"
+
+# Add an essential project term. The first create may initialize the file.
+gh gloss glossary create --glossary "$maintenance_glossary" atom user <<'YAML'
+kind: noun
+meaning: Person using the product.
+YAML
+
+# List atom IDs and read the YAML fields for a single entry.
+gh gloss glossary list --glossary "$maintenance_glossary" atom
+# Expected stdout: user
+gh gloss glossary get --glossary "$maintenance_glossary" atom user
+
+# Revise the complete entry while keeping its ID stable.
+gh gloss glossary update --glossary "$maintenance_glossary" atom user <<'YAML'
+kind: noun
+meaning: Person with access to the product.
+YAML
+
+# Remove an unreferenced entry and validate the resulting glossary.
+gh gloss glossary delete --glossary "$maintenance_glossary" atom user
+gh gloss validate --glossary "$maintenance_glossary"
+# Expected exit status: 0. A referenced entry would be retained with a diagnostic.
 ```
 
 #### Expected output examples

@@ -25,3 +25,9 @@ resolve-topic,normal,"gh gloss resolve ""runner"" --topic tooling",Visible tooli
 resolve-topic-edge,edge,"gh gloss resolve ""runner"" --topic tooling",With the normal setup unless specified: Run from a project where the tooling concept is restricted but the product concept remains visible.,Return no visible tooling match and omit both concepts from alternatives.,glossary.topics
 explain-topic,normal,gh gloss explain task_runner --topic tooling,The visible task_runner concept is tagged tooling.,Show its definition.,glossary.topics
 explain-topic-edge,edge,gh gloss explain task_runner --topic tooling,With the normal setup unless specified: Run with --topic product instead of --topic tooling.,Return no visible match under product and omit the tooling definition.,glossary.topics
+glossary-create,proposed,gh gloss glossary create atom user,Supply an entry mapping on stdin and use a scratch glossary.,Store the entry under atoms.user. Report a duplicate ID without replacing the entry.,glossary
+glossary-list,proposed,gh gloss glossary list atom,The glossary contains atoms scoped to several projects.,Print the atom IDs including scoped and deprecated entries.,glossary
+glossary-get,proposed,gh gloss glossary get atom user,The glossary contains an atom with the exact ID user.,Print its entry mapping as YAML. Report an absent ID on stderr.,glossary
+glossary-update,proposed,gh gloss glossary update atom user,Supply the complete replacement mapping on stdin.,Replace the fields while preserving the ID. Reject an invalid result without changing the file.,glossary
+glossary-delete,proposed,gh gloss glossary delete atom user,No other entry refers to the atom.,Remove the atom and keep the other entries.,glossary
+glossary-delete-referenced,proposed,gh gloss glossary delete atom user,An expression in the glossary refers to the atom.,Exit 1 and identify the dependent entry. Leave the file intact.,glossary
