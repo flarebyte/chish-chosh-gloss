@@ -3,13 +3,19 @@ package gloss
 
 import (
 	_ "embed"
-	"strings"
+	"regexp"
 )
 
-//go:embed main.project.yaml
-var projectManifest string
+//go:embed .gh-flarebyte.cue
+var projectConfig string
 
-// Version returns the version declared in the single-line release manifest.
+// The release config uses a literal version on its own line.
+var releaseVersion = regexp.MustCompile(`(?m)^release:[ \t]*\{[^}]*?^[ \t]*version:[ \t]*"([^"\r\n]+)"[ \t]*,?[ \t]*(?://[^\r\n]*)?$`)
+
+// Version returns the version declared in the embedded Flarebyte configuration.
 func Version() string {
-	return strings.TrimSpace(strings.TrimPrefix(projectManifest, "version:"))
+	if match := releaseVersion.FindStringSubmatch(projectConfig); match != nil {
+		return match[1]
+	}
+	return "unknown"
 }

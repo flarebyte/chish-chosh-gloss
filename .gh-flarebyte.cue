@@ -55,7 +55,7 @@ build: {
 }
 
 release: {
-  versionSource: "main.project.yaml"
+  version: "0.1.0"
   tagPrefix: "v"
   notesMode: "generate-notes"
   includeArtifacts: true

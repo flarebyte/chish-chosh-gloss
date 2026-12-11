@@ -4,5 +4,5 @@ meta:
     - Version
   import_files_list:
     - embed
-    - strings
+    - regexp
   language: go

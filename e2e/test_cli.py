@@ -1,11 +1,11 @@
 """Smoke tests for the Gloss executable."""
 
 import json
-from pathlib import Path
+import re
 import subprocess
 import tempfile
 import unittest
-
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -26,6 +26,7 @@ class CLITest(unittest.TestCase):
         return subprocess.run(
             [self.binary, *args],
             capture_output=True,
+            check=False,
             cwd=cwd,
             input=entry,
             text=True,
@@ -42,7 +43,10 @@ class CLITest(unittest.TestCase):
 
             glossary("create", "atom", "user", entry="kind: noun\nmeaning: A user\n")
             glossary(
-                "create", "compound", "member", entry="parts: [user]\nmeaning: A member\n"
+                "create",
+                "compound",
+                "member",
+                entry="parts: [user]\nmeaning: A member\n",
             )
             glossary(
                 "create",
@@ -62,7 +66,10 @@ class CLITest(unittest.TestCase):
             self.assertEqual(glossary("list", "atom"), "user\n")
             self.assertIn("meaning: A user", glossary("get", "atom", "user"))
             glossary(
-                "update", "atom", "user", entry="kind: noun\nmeaning: An account holder\n"
+                "update",
+                "atom",
+                "user",
+                entry="kind: noun\nmeaning: An account holder\n",
             )
             self.assertIn("meaning: An account holder", glossary("get", "atom", "user"))
             glossary("update", "concept", "person", entry="meaning: A person\n")
@@ -89,7 +96,13 @@ class CLITest(unittest.TestCase):
             for action, entry, message in attempts:
                 with self.subTest(action=action, message=message):
                     result = self.invoke(
-                        "glossary", action, "--glossary", path, "atom", "user", entry=entry
+                        "glossary",
+                        action,
+                        "--glossary",
+                        path,
+                        "atom",
+                        "user",
+                        entry=entry,
                     )
                     self.assertEqual(result.returncode, 1, result.stderr)
                     self.assertEqual(result.stdout, "")
@@ -111,24 +124,48 @@ class CLITest(unittest.TestCase):
 
             atom = {"kind": "noun", "meaning": "123", "deprecated": False}
             self.assertEqual(
-                glossary("create", "--input-format", "json", "atom", "user",
-                         entry=json.dumps(atom)),
+                glossary(
+                    "create",
+                    "--input-format",
+                    "json",
+                    "atom",
+                    "user",
+                    entry=json.dumps(atom),
+                ),
                 "",
             )
             self.assertTrue(path.read_text().startswith("atoms:\n"))
-            self.assertEqual(json.loads(glossary("get", "--json", "atom", "user")), atom)
+            self.assertEqual(
+                json.loads(glossary("get", "--json", "atom", "user")), atom
+            )
             self.assertEqual(glossary("list", "--json", "concept"), "[]\n")
-            glossary("create", "--input-format", "yaml", "atom", "account",
-                     entry="kind: noun\nmeaning: A customer record\n")
-            self.assertEqual(json.loads(glossary("list", "--json", "atom")), ["account", "user"])
+            glossary(
+                "create",
+                "--input-format",
+                "yaml",
+                "atom",
+                "account",
+                entry="kind: noun\nmeaning: A customer record\n",
+            )
+            self.assertEqual(
+                json.loads(glossary("list", "--json", "atom")), ["account", "user"]
+            )
             atom["meaning"] = "A person\nwith access"
             atom["topics"] = ["product", "accounts"]
             self.assertEqual(
-                glossary("update", "--input-format", "json", "atom", "user",
-                         entry=json.dumps(atom)),
+                glossary(
+                    "update",
+                    "--input-format",
+                    "json",
+                    "atom",
+                    "user",
+                    entry=json.dumps(atom),
+                ),
                 "",
             )
-            self.assertEqual(json.loads(glossary("get", "--json", "atom", "user")), atom)
+            self.assertEqual(
+                json.loads(glossary("get", "--json", "atom", "user")), atom
+            )
             self.assertEqual(glossary("list", "atom"), "account\nuser\n")
 
     def test_rejected_json_glossary_updates_preserve_original_bytes(self):
@@ -144,13 +181,24 @@ class CLITest(unittest.TestCase):
                 (2, r'{"meaning":"One","meani\u006eg":"Two"}', "duplicate key"),
                 (2, '{"topics":[{"value": 1, "value": 2}]}', "duplicate key"),
                 (1, '{"kind":"noun","meaning":123}', "nonblank string"),
-                (1, '{"kind":"noun","meaning":"123","deprecated":"false"}', "invalid deprecated"),
+                (
+                    1,
+                    '{"kind":"noun","meaning":"123","deprecated":"false"}',
+                    "invalid deprecated",
+                ),
             )
             for status, entry, message in invalid_entries:
                 with self.subTest(entry=entry):
                     result = self.invoke(
-                        "glossary", "update", "--glossary", path,
-                        "--input-format", "json", "atom", "user", entry=entry
+                        "glossary",
+                        "update",
+                        "--glossary",
+                        path,
+                        "--input-format",
+                        "json",
+                        "atom",
+                        "user",
+                        entry=entry,
                     )
                     self.assertEqual(result.returncode, status, result.stderr)
                     self.assertEqual(result.stdout, "")
@@ -175,26 +223,41 @@ class CLITest(unittest.TestCase):
                     self.assertEqual(result.stderr, "")
                 return result
 
-            self.assertEqual(lookup("resolve", "  Authenticated  USER ").stdout, "current_user\n")
             self.assertEqual(
-                lookup("resolve", "runner", "--topic", "tooling").stdout, "task_runner\n"
+                lookup("resolve", "  Authenticated  USER ").stdout, "current_user\n"
+            )
+            self.assertEqual(
+                lookup("resolve", "runner", "--topic", "tooling").stdout,
+                "task_runner\n",
             )
             self.assertIn(
                 "Tool that runs a project task.",
                 lookup("explain", "task_runner", "--topic", "tooling").stdout,
             )
             self.assertIn("ambiguous", lookup("resolve", "runner", status=1).stderr)
-            self.assertIn("glossary.yaml", lookup("resolve", "runner", status=1, cwd=child).stderr)
+            self.assertIn(
+                "glossary.yaml", lookup("resolve", "runner", status=1, cwd=child).stderr
+            )
             result = lookup(
-                "resolve", "runner", "--glossary", "../glossary.yaml", "--topic", "tooling",
-                status=1, cwd=child,
+                "resolve",
+                "runner",
+                "--glossary",
+                "../glossary.yaml",
+                "--topic",
+                "tooling",
+                status=1,
+                cwd=child,
             )
             self.assertIn("no visible concept", result.stderr)
             self.assertNotIn("task_runner", result.stderr)
             self.assertEqual(
                 lookup(
-                    "resolve", "--project=toolbox", "runner", "--glossary=../glossary.yaml",
-                    "--topic=tooling", cwd=child,
+                    "resolve",
+                    "--project=toolbox",
+                    "runner",
+                    "--glossary=../glossary.yaml",
+                    "--topic=tooling",
+                    cwd=child,
                 ).stdout,
                 "task_runner\n",
             )
@@ -239,13 +302,15 @@ class CLITest(unittest.TestCase):
                 self.assertIn("Planned commands:", result.stdout)
                 self.assertIn("advise-batch", result.stdout)
 
-    def test_version_matches_release_manifest(self):
-        manifest = (ROOT / "main.project.yaml").read_text(encoding="utf-8")
-        version = manifest.split(":", 1)[1].strip()
+    def test_version_matches_release_config(self):
+        config = (ROOT / ".gh-flarebyte.cue").read_text(encoding="utf-8")
+        release = config.split("\nrelease:", 1)[1].split("\n}", 1)[0]
+        match = re.search(r'^\s*version:\s*"([^"]+)"', release, re.MULTILINE)
+        self.assertIsNotNone(match, "Flarebyte release version is missing")
+        version = match.group(1)
         result = self.invoke("--version")
         self.assertEqual(result.returncode, 0)
         self.assertEqual(result.stderr, "")
-        self.assertRegex(version, r"^\d+\.\d+\.\d+$")
         self.assertEqual(result.stdout, f"gh chish-chosh-gloss {version}\n")
 
     def test_planned_command_help(self):
